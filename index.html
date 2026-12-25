@@ -35,7 +35,6 @@
       margin: 0 auto;
     }
 
-    /* ================= NAVIGASI TAB ================= */
     .tab-nav {
       display: flex;
       gap: 10px;
@@ -63,589 +62,119 @@
       gap: 8px;
     }
 
-    .tab-btn:hover {
-      background: #f1f5f9;
-      color: var(--text);
-    }
+    .tab-btn:hover { background: #f1f5f9; color: var(--text); }
+    .tab-btn.active { background: var(--primary); color: #ffffff; }
+    .tab-badge { background: rgba(255, 255, 255, 0.22); padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; }
+    .tab-btn:not(.active) .tab-badge { background: #e2e8f0; color: var(--text); }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    .app-wrapper { display: grid; grid-template-columns: 1.18fr 0.82fr; gap: 20px; align-items: start; }
+    @media (max-width: 880px) { .app-wrapper { grid-template-columns: 1fr; } }
+
+    .panel { background: var(--card); border-radius: 12px; padding: 20px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06); margin-bottom: 18px; }
+    .panel-title { margin: 0 0 14px; padding-bottom: 10px; border-bottom: 2px solid var(--bg); color: var(--primary); font-size: 1.1rem; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: 1fr 1.2fr 1.2fr 1.4fr; gap: 10px; align-items: end; }
+    .grid-item-row { display: grid; grid-template-columns: 1.7fr 0.7fr 0.75fr 0.95fr 1.1fr; gap: 9px; align-items: end; }
+    @media (max-width: 720px) { .grid-2, .grid-4, .grid-item-row { grid-template-columns: 1fr; } }
+
+    .form-group { margin-bottom: 12px; }
+    label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    input, select { width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 7px; font-size: 0.92rem; background: #fff; color: var(--text); }
+    input:focus, select:focus { outline: none; border-color: var(--primary-light); }
+
+    .search-bar { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+    .search-bar input { flex: 1; padding: 9px 12px; font-size: 0.9rem; }
+    .btn-clear-search { background: #e2e8f0; color: var(--text); padding: 9px 14px; border-radius: 7px; font-size: 0.84rem; font-weight: 700; border: none; cursor: pointer; white-space: nowrap; }
+    .btn-row-actions { display: flex; gap: 8px; margin-top: 10px; }
+    .btn-main-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    @media (max-width: 540px) { .btn-main-actions { grid-template-columns: 1fr; } }
+
+    .btn { border: none; border-radius: 8px; padding: 10px 14px; font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: 0.15s; }
+    .btn-add { background: var(--primary-light); color: #fff; flex: 1; }
+    .btn-add.editing { background: var(--warning); }
+    .btn-cancel-edit { background: #e2e8f0; color: var(--text); display: none; }
+    .btn-save-history { background: var(--primary); color: #fff; width: 100%; padding: 12px; font-size: 0.95rem; }
+    .btn-print { background: var(--success); color: #fff; width: 100%; padding: 12px; font-size: 0.95rem; }
+    .btn-reset { background: #e2e8f0; color: var(--text); width: 100%; margin-top: 8px; }
+    .btn-del { background: #fee2e2; color: var(--danger); padding: 5px 9px; border-radius: 5px; font-size: 0.78rem; font-weight: 700; border: none; cursor: pointer; }
+    .btn-load { background: #dbeafe; color: var(--primary); padding: 5px 9px; border-radius: 5px; font-size: 0.78rem; font-weight: 700; border: none; cursor: pointer; margin-right: 4px; }
+    .btn-sheet { background: #dcfce7; color: #166534; padding: 5px 10px; border-radius: 5px; font-size: 0.78rem; font-weight: 700; border: 1px solid #86efac; cursor: pointer; white-space: nowrap; }
+    .btn-sheet:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-clear-all { background: #fee2e2; color: var(--danger); padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; border: none; cursor: pointer; }
+
+    .select-jenis { padding: 5px 7px; font-size: 0.8rem; width: auto; min-width: 125px; border-radius: 5px; font-weight: 600; }
+    .badge-synced { display: inline-block; font-size: 0.72rem; font-weight: 700; background: #dcfce7; color: #166534; padding: 2px 7px; border-radius: 99px; margin-left: 4px; }
+
+    .hint-edit { font-size: 0.8rem; color: var(--muted); margin-top: 8px; }
+    .summary-box-input { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; margin-top: 12px; font-size: 0.88rem; }
+    .summary-line-input { display: flex; justify-content: space-between; margin-bottom: 6px; }
+    .summary-line-input.grand { border-top: 1px dashed #cbd5e1; padding-top: 8px; margin-top: 6px; margin-bottom: 0; font-weight: 800; font-size: 1rem; color: var(--primary); }
+
+    .item-list-table, .history-table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 0.86rem; }
+    .item-list-table th, .item-list-table td, .history-table th, .history-table td { padding: 9px 8px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    .item-list-table th, .history-table th { background: #f8fafc; color: var(--primary); }
+
+    .clickable-row { cursor: pointer; transition: background 0.12s; }
+    .clickable-row:hover { background: #eff6ff; }
+    .active-edit-row { background: #fef3c7; }
+    .history-row-expanded { background: #eff6ff; font-weight: 600; }
+    .history-detail-cell { background: #f8fafc !important; padding: 12px !important; border-bottom: 2px solid #cbd5e1 !important; }
+    .history-detail-box { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px; }
+    .history-detail-header { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; font-size: 0.84rem; color: var(--primary); font-weight: 700; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px dashed #cbd5e1; }
+    .history-sub-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    .history-sub-table th { background: #f1f5f9; color: var(--text); padding: 6px; font-size: 0.78rem; }
+    .history-sub-table td { padding: 6px; border-bottom: 1px dotted #e2e8f0; }
+    .history-detail-footer { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed #cbd5e1; font-size: 0.82rem; color: var(--muted); }
+
+    .num-right { text-align: right !important; }
+    .num-center { text-align: center !important; }
+
+    .status-toast { margin-top: 10px; padding: 9px 12px; border-radius: 7px; background: #dcfce7; color: #166534; font-size: 0.85rem; font-weight: 600; display: none; }
+    .status-toast.error { background: #fee2e2; color: #991b1b; }
+
+    .payment-panel { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 16px; margin-top: 18px; }
+    .payment-panel h3 { margin: 0 0 12px; color: var(--primary); font-size: 1rem; }
+
+    .preview-container { display: flex; justify-content: center; align-items: flex-start; background: #e2e8f0; padding: 16px; border-radius: 10px; overflow: hidden; }
+    .receipt { background: #ffffff; color: #000000; width: 80mm; padding: 12px 14px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12); font-family: 'Courier New', Courier, monospace; font-size: 11.5px; line-height: 1.35; }
+    .receipt.paper-58 { width: 58mm; padding: 8px 7px; font-size: 10px; }
+    .receipt.paper-a4 { width: 148mm; padding: 14px 18px; font-family: 'Segoe UI', Arial, sans-serif; font-size: 11px; }
+    .receipt-header { text-align: center; border-bottom: 1px dashed #000; padding-bottom: 8px; margin-bottom: 8px; }
+    .receipt-header .store-name { font-size: 1.25em; font-weight: 800; letter-spacing: 0.5px; margin: 0; }
+    .receipt-header .store-sub { font-size: 0.9em; font-weight: 700; margin: 2px 0; }
+    .receipt-header .store-addr { font-size: 0.85em; margin: 2px 0 0; }
+    .receipt-meta { font-size: 0.88em; margin-bottom: 8px; line-height: 1.45; }
+    .meta-row { display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+    .bon-table { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
+    .bon-table th { border-top: 1px solid #000; border-bottom: 1px solid #000; padding: 5px 2px; text-align: left; font-size: 0.85em; }
+    .bon-table td { padding: 5px 2px; border-bottom: 1px dotted #94a3b8; vertical-align: top; font-size: 0.87em; }
+    .bon-table th.r, .bon-table td.r { text-align: right; }
+    .bon-table th.c, .bon-table td.c { text-align: center; }
+    .total-box { border-top: 1px dashed #000; border-bottom: 1px dashed #000; padding: 6px 0; margin: 8px 0 14px; display: flex; justify-content: space-between; font-weight: 800; font-size: 1.05em; }
+    .receipt-footer { margin-top: 12px; display: flex; justify-content: flex-end; }
+    .sign-box { width: 55%; text-align: center; font-size: 0.92em; }
+    .sign-line { margin-top: 44px; border-top: 1px solid #000; padding-top: 3px; min-height: 16px; }
 
-    .tab-btn.active {
-      background: var(--primary);
-      color: #ffffff;
-    }
-
-    .tab-badge {
-      background: rgba(255, 255, 255, 0.22);
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-    }
-
-    .tab-btn:not(.active) .tab-badge {
-      background: #e2e8f0;
-      color: var(--text);
-    }
-
-    .tab-content {
-      display: none;
-    }
-
-    .tab-content.active {
-      display: block;
-    }
-
-    .app-wrapper {
-      display: grid;
-      grid-template-columns: 1.18fr 0.82fr;
-      gap: 20px;
-      align-items: start;
-    }
-
-    @media (max-width: 880px) {
-      .app-wrapper {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .panel {
-      background: var(--card);
-      border-radius: 12px;
-      padding: 20px;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
-      margin-bottom: 18px;
-    }
-
-    .panel-title {
-      margin: 0 0 14px;
-      padding-bottom: 10px;
-      border-bottom: 2px solid var(--bg);
-      color: var(--primary);
-      font-size: 1.1rem;
-      font-weight: 700;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    .grid-item-row {
-      display: grid;
-      grid-template-columns: 1.7fr 0.7fr 0.75fr 0.95fr 1.1fr;
-      gap: 9px;
-      align-items: end;
-    }
-
-    @media (max-width: 720px) {
-      .grid-2, .grid-item-row {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .form-group {
-      margin-bottom: 12px;
-    }
-
-    label {
-      display: block;
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-
-    input, select {
-      width: 100%;
-      padding: 9px 11px;
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      font-size: 0.92rem;
-      background: #fff;
-      color: var(--text);
-    }
-
-    input:focus, select:focus {
-      outline: none;
-      border-color: var(--primary-light);
-    }
-
-    .search-bar {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      margin-bottom: 8px;
-    }
-
-    .search-bar input {
-      flex: 1;
-      padding: 9px 12px;
-      font-size: 0.9rem;
-    }
-
-    .btn-clear-search {
-      background: #e2e8f0;
-      color: var(--text);
-      padding: 9px 14px;
-      border-radius: 7px;
-      font-size: 0.84rem;
-      font-weight: 700;
-      border: none;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .btn-clear-search:hover {
-      background: #cbd5e1;
-    }
-
-    .btn-row-actions {
-      display: flex;
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .btn-main-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 12px;
-    }
-
-    @media (max-width: 540px) {
-      .btn-main-actions {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .btn {
-      border: none;
-      border-radius: 8px;
-      padding: 10px 14px;
-      font-weight: 700;
-      font-size: 0.9rem;
-      cursor: pointer;
-      transition: 0.15s;
-    }
-
-    .btn-add {
-      background: var(--primary-light);
-      color: #fff;
-      flex: 1;
-    }
-
-    .btn-add.editing {
-      background: var(--warning);
-    }
-
-    .btn-add:hover {
-      filter: brightness(0.93);
-    }
-
-    .btn-cancel-edit {
-      background: #e2e8f0;
-      color: var(--text);
-      display: none;
-    }
-
-    .btn-save-history {
-      background: var(--primary);
-      color: #fff;
-      width: 100%;
-      padding: 12px;
-      font-size: 0.95rem;
-    }
-
-    .btn-print {
-      background: var(--success);
-      color: #fff;
-      width: 100%;
-      padding: 12px;
-      font-size: 0.95rem;
-    }
-
-    .btn-print:hover, .btn-save-history:hover {
-      filter: brightness(0.94);
-    }
-
-    .btn-reset {
-      background: #e2e8f0;
-      color: var(--text);
-      width: 100%;
-      margin-top: 8px;
-    }
-
-    .btn-del {
-      background: #fee2e2;
-      color: var(--danger);
-      padding: 5px 9px;
-      border-radius: 5px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      border: none;
-      cursor: pointer;
-    }
-
-    .btn-load {
-      background: #dbeafe;
-      color: var(--primary);
-      padding: 5px 9px;
-      border-radius: 5px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      border: none;
-      cursor: pointer;
-      margin-right: 4px;
-    }
-
-    .btn-clear-all {
-      background: #fee2e2;
-      color: var(--danger);
-      padding: 6px 12px;
-      border-radius: 6px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      border: none;
-      cursor: pointer;
-    }
-
-    .hint-edit {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-top: 8px;
-    }
-
-    .summary-box-input {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      padding: 12px;
-      margin-top: 12px;
-      font-size: 0.88rem;
-    }
-
-    .summary-line-input {
-      display: flex;
-      justify-content: space-between;
-      margin-bottom: 6px;
-    }
-
-    .summary-line-input.grand {
-      border-top: 1px dashed #cbd5e1;
-      padding-top: 8px;
-      margin-top: 6px;
-      margin-bottom: 0;
-      font-weight: 800;
-      font-size: 1rem;
-      color: var(--primary);
-    }
-
-    .item-list-table, .history-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 6px;
-      font-size: 0.86rem;
-    }
-
-    .item-list-table th,
-    .item-list-table td,
-    .history-table th,
-    .history-table td {
-      padding: 9px 8px;
-      border-bottom: 1px solid #e2e8f0;
-      text-align: left;
-    }
-
-    .item-list-table th,
-    .history-table th {
-      background: #f8fafc;
-      color: var(--primary);
-    }
-
-    .clickable-row {
-      cursor: pointer;
-      transition: background 0.12s;
-    }
-
-    .clickable-row:hover {
-      background: #eff6ff;
-    }
-
-    .active-edit-row {
-      background: #fef3c7;
-    }
-
-    .history-row-expanded {
-      background: #eff6ff;
-      font-weight: 600;
-    }
-
-    .history-detail-cell {
-      background: #f8fafc !important;
-      padding: 12px !important;
-      border-bottom: 2px solid #cbd5e1 !important;
-    }
-
-    .history-detail-box {
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      padding: 12px;
-    }
-
-    .history-detail-header {
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 6px;
-      font-size: 0.84rem;
-      color: var(--primary);
-      font-weight: 700;
-      margin-bottom: 8px;
-      padding-bottom: 6px;
-      border-bottom: 1px dashed #cbd5e1;
-    }
-
-    .history-sub-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.82rem;
-    }
-
-    .history-sub-table th {
-      background: #f1f5f9;
-      color: var(--text);
-      padding: 6px;
-      font-size: 0.78rem;
-    }
-
-    .history-sub-table td {
-      padding: 6px;
-      border-bottom: 1px dotted #e2e8f0;
-    }
-
-    .history-detail-footer {
-      display: flex;
-      justify-content: flex-end;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px dashed #cbd5e1;
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
-
-    .num-right {
-      text-align: right !important;
-    }
-
-    .num-center {
-      text-align: center !important;
-    }
-
-    .status-toast {
-      margin-top: 10px;
-      padding: 8px 12px;
-      border-radius: 7px;
-      background: #dcfce7;
-      color: #166534;
-      font-size: 0.84rem;
-      font-weight: 600;
-      display: none;
-    }
-
-    /* ================= AREA PRATINJAU & CETAK BON ================= */
-    .preview-container {
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-      background: #e2e8f0;
-      padding: 16px;
-      border-radius: 10px;
-      overflow: hidden;
-    }
-
-    .receipt {
-      background: #ffffff;
-      color: #000000;
-      width: 80mm;
-      padding: 12px 14px;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
-      font-family: 'Courier New', Courier, monospace;
-      font-size: 11.5px;
-      line-height: 1.35;
-      transform-origin: top center;
-    }
-
-    .receipt.paper-58 {
-      width: 58mm;
-      padding: 8px 7px;
-      font-size: 10px;
-    }
-
-    .receipt.paper-a4 {
-      width: 148mm;
-      padding: 14px 18px;
-      font-family: 'Segoe UI', Arial, sans-serif;
-      font-size: 11px;
-    }
-
-    .receipt-header {
-      text-align: center;
-      border-bottom: 1px dashed #000;
-      padding-bottom: 8px;
-      margin-bottom: 8px;
-    }
-
-    .receipt-header .store-name {
-      font-size: 1.25em;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      margin: 0;
-    }
-
-    .receipt-header .store-sub {
-      font-size: 0.9em;
-      font-weight: 700;
-      margin: 2px 0;
-    }
-
-    .receipt-header .store-addr {
-      font-size: 0.85em;
-      margin: 2px 0 0;
-    }
-
-    .receipt-meta {
-      font-size: 0.88em;
-      margin-bottom: 8px;
-      line-height: 1.45;
-    }
-
-    .meta-row {
-      display: flex;
-      justify-content: space-between;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .bon-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-bottom: 8px;
-    }
-
-    .bon-table th {
-      border-top: 1px solid #000;
-      border-bottom: 1px solid #000;
-      padding: 5px 2px;
-      text-align: left;
-      font-size: 0.85em;
-    }
-
-    .bon-table td {
-      padding: 5px 2px;
-      border-bottom: 1px dotted #94a3b8;
-      vertical-align: top;
-      font-size: 0.87em;
-    }
-
-    .bon-table th.r, .bon-table td.r {
-      text-align: right;
-    }
-
-    .bon-table th.c, .bon-table td.c {
-      text-align: center;
-    }
-
-    .total-box {
-      border-top: 1px dashed #000;
-      border-bottom: 1px dashed #000;
-      padding: 6px 0;
-      margin: 8px 0 14px;
-      display: flex;
-      justify-content: space-between;
-      font-weight: 800;
-      font-size: 1.05em;
-    }
-
-    .receipt-footer {
-      margin-top: 12px;
-      display: flex;
-      justify-content: flex-end;
-    }
-
-    .sign-box {
-      width: 55%;
-      text-align: center;
-      font-size: 0.92em;
-    }
-
-    .sign-line {
-      margin-top: 44px;
-      border-top: 1px solid #000;
-      padding-top: 3px;
-      min-height: 16px;
-    }
-
-    /* ================= PENGATURAN CETAK PRINTER ================= */
     @media print {
-      body {
-        background: #fff;
-        padding: 0;
-        margin: 0;
-      }
-      .tab-nav,
-      #tabHistory,
-      .left-column,
-      .btn,
-      .no-print {
-        display: none !important;
-      }
-      #tabBuatBon.tab-content {
-        display: block !important;
-      }
-      .app-wrapper {
-        display: block;
-        max-width: 100%;
-        margin: 0;
-      }
-      .right-column .panel {
-        box-shadow: none;
-        padding: 0;
-        margin: 0;
-        border-radius: 0;
-      }
-      .preview-container {
-        background: #fff;
-        padding: 0;
-        display: block;
-      }
-      .receipt {
-        box-shadow: none;
-        width: 100%;
-        max-width: 100%;
-      }
-      .receipt.paper-a4 {
-        width: 190mm;
-        padding: 16px 20px;
-        font-size: 12.5px;
-      }
+      body { background: #fff; padding: 0; margin: 0; }
+      .tab-nav, #tabHistory, .left-column, .btn, .no-print { display: none !important; }
+      #tabBuatBon.tab-content { display: block !important; }
+      .app-wrapper { display: block; max-width: 100%; margin: 0; }
+      .right-column .panel { box-shadow: none; padding: 0; margin: 0; border-radius: 0; }
+      .preview-container { background: #fff; padding: 0; display: block; }
+      .receipt { box-shadow: none; width: 100%; max-width: 100%; }
+      .receipt.paper-a4 { width: 190mm; padding: 16px 20px; font-size: 12.5px; }
     }
   </style>
 </head>
 <body>
 
 <div class="container">
-  <!-- NAVIGASI TAB -->
   <div class="tab-nav no-print" role="tablist">
-    <button class="tab-btn active" id="btnTabBuat" onclick="switchTab('buat')">
-      Pembuatan Bon
-    </button>
+    <button class="tab-btn active" id="btnTabBuat" onclick="switchTab('buat')">Pembuatan Bon</button>
     <button class="tab-btn" id="btnTabHistory" onclick="switchTab('history')">
       History Pembuatan Bon <span class="tab-badge" id="historyCountBadge">0</span>
     </button>
@@ -654,7 +183,6 @@
   <!-- TAB 1: PEMBUATAN BON -->
   <div class="tab-content active" id="tabBuatBon">
     <div class="app-wrapper">
-      <!-- KOLOM KIRI: FORM INPUT BON -->
       <div class="left-column">
         <div class="panel">
           <h2 class="panel-title">Input Bon Belanjaan</h2>
@@ -685,7 +213,7 @@
             </div>
             <div class="form-group">
               <label>Nama Pelanggan</label>
-              <input type="text" id="inputNamaPelanggan" placeholder="Contoh: Bpk. Andi / Ibu Sari" oninput="renderBon()">
+              <input type="text" id="inputNamaPelanggan" placeholder="Contoh: Rizky Tokanto" oninput="renderBon()">
             </div>
           </div>
 
@@ -761,7 +289,7 @@
           </div>
 
           <div class="btn-main-actions">
-            <button class="btn btn-save-history" onclick="simpanKeHistory(false)">Simpan ke History</button>
+            <button class="btn btn-save-history" onclick="simpanKeHistory(false)">Simpan ke History &amp; Sheet</button>
             <button class="btn btn-print" onclick="cetakBon()">Cetak &amp; Simpan Bon</button>
           </div>
           <button class="btn btn-reset" onclick="resetBon()">Bersihkan / Bon Baru</button>
@@ -770,7 +298,6 @@
         </div>
       </div>
 
-      <!-- KOLOM KANAN: PRATINJAU BON -->
       <div class="right-column">
         <div class="panel">
           <h2 class="panel-title no-print">Pratinjau Bon</h2>
@@ -803,9 +330,7 @@
                   </tr>
                 </thead>
                 <tbody id="viewItemsBody">
-                  <tr>
-                    <td colspan="5" style="text-align:center; padding:10px 0;">- Kosong -</td>
-                  </tr>
+                  <tr><td colspan="5" style="text-align:center; padding:10px 0;">- Kosong -</td></tr>
                 </tbody>
               </table>
 
@@ -827,7 +352,7 @@
     </div>
   </div>
 
-  <!-- TAB 2: HISTORY PEMBUATAN BON -->
+  <!-- TAB 2: HISTORY PEMBUATAN BON + PEMBAYARAN HUTANG -->
   <div class="tab-content" id="tabHistory">
     <div class="panel">
       <div class="panel-title">
@@ -840,7 +365,9 @@
         <button class="btn-clear-search" onclick="resetSearchHistory()">Reset</button>
       </div>
 
-      <div class="hint-edit" style="margin-top:0; margin-bottom:10px;">Klik baris history di bawah untuk melihat rincian barang yang dibeli.</div>
+      <div class="hint-edit" style="margin-top:0; margin-bottom:10px;">
+        Klik baris untuk melihat rincian barang. Pilih jenis transaksi (<strong>CASH / AWAL HUTANG / HUTANG BARU</strong>) lalu klik <strong>Simpan ke Sheet</strong> untuk mencatat ke tab <code>HITUNGAN_HUTANG_PIUTANG</code>.
+      </div>
 
       <div style="overflow-x:auto;">
         <table class="history-table">
@@ -848,8 +375,8 @@
             <tr>
               <th>Tanggal</th>
               <th>Pelanggan</th>
-              <th>Bayar</th>
-              <th class="num-right">Total</th>
+              <th>Total</th>
+              <th>Catat ke Hutang/Piutang</th>
               <th class="num-right">Aksi</th>
             </tr>
           </thead>
@@ -858,11 +385,42 @@
           </tbody>
         </table>
       </div>
+
+      <div id="historyToast" class="status-toast"></div>
+
+      <!-- FORM PEMBAYARAN HUTANG -->
+      <div class="payment-panel">
+        <h3>Input Pembayaran Hutang</h3>
+        <div class="grid-4">
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Tanggal Bayar</label>
+            <input type="date" id="payTanggal">
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Nama Pelanggan</label>
+            <input type="text" id="payNamaPelanggan" placeholder="Contoh: Rizky Tokanto">
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Nominal Pembayaran (Rp)</label>
+            <input type="text" inputmode="numeric" id="payNominal" placeholder="5,000,000" oninput="formatInputKoma(this)">
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label>Keterangan</label>
+            <input type="text" id="payKeterangan" value="Pembayaran Hutang">
+          </div>
+        </div>
+        <div style="margin-top:12px; display:flex; justify-content:flex-end;">
+          <button class="btn btn-save-history" style="width:auto; padding:10px 22px;" id="btnSavePayment" onclick="simpanPembayaranKeSheet()">Simpan Pembayaran ke Sheet</button>
+        </div>
+      </div>
     </div>
   </div>
 </div>
 
 <script>
+  // TEMPEL URL WEB APP GOOGLE APPS SCRIPT ANDA DI SINI:
+  const GAS_URL = 'https://script.google.com/macros/s/AKfycbw9SNGj7I5tJfD-5re2UoN1dJlN2ZOvNg8y4-vim78AIE8ldtY9mNwOJUhnOVBPJ4E0Nw/exec';
+
   const HISTORY_STORAGE_KEY = 'gading_jaya_bon_history_v1';
   let itemsBon = [];
   let editIndex = -1;
@@ -874,7 +432,9 @@
     const y = today.getFullYear();
     const m = String(today.getMonth() + 1).padStart(2, '0');
     const d = String(today.getDate()).padStart(2, '0');
-    document.getElementById('inputTanggal').value = `${y}-${m}-${d}`;
+    const iso = `${y}-${m}-${d}`;
+    document.getElementById('inputTanggal').value = iso;
+    document.getElementById('payTanggal').value = iso;
 
     loadHistoryFromStorage();
     updateHistoryBadge();
@@ -894,14 +454,31 @@
     document.getElementById('historyCountBadge').textContent = historyBon.length;
   }
 
-  function showToast(msg) {
-    const el = document.getElementById('statusToast');
+  function showToast(msg, isError = false, targetId = 'statusToast') {
+    const el = document.getElementById(targetId);
     el.textContent = msg;
+    el.classList.toggle('error', isError);
     el.style.display = 'block';
-    clearTimeout(window._toastTimer);
-    window._toastTimer = setTimeout(() => {
-      el.style.display = 'none';
-    }, 3000);
+    clearTimeout(window['_toastTimer_' + targetId]);
+    window['_toastTimer_' + targetId] = setTimeout(() => { el.style.display = 'none'; }, 4000);
+  }
+
+  async function postToSheet(payload) {
+    if (!GAS_URL || GAS_URL.includes('PASTE_URL')) {
+      return { status: 'skip', message: 'URL Apps Script belum diisi.' };
+    }
+    const url = GAS_URL + (GAS_URL.includes('?') ? '&' : '?') + 't=' + Date.now();
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+    const text = await res.text();
+    try {
+      return JSON.parse(text);
+    } catch (e) {
+      throw new Error('Respons server tidak valid (cek izin deployment Anyone).');
+    }
   }
 
   function loadHistoryFromStorage() {
@@ -924,11 +501,7 @@
 
   function formatInputKoma(el) {
     const rawDigits = el.value.replace(/[^0-9]/g, '');
-    if (!rawDigits) {
-      el.value = '';
-      return;
-    }
-    el.value = Number(rawDigits).toLocaleString('en-US');
+    el.value = rawDigits ? Number(rawDigits).toLocaleString('en-US') : '';
   }
 
   function parseAngkaKoma(str) {
@@ -937,13 +510,8 @@
     return cleaned === '' ? 0 : Number(cleaned);
   }
 
-  function formatNominal(num) {
-    return (Number(num) || 0).toLocaleString('en-US');
-  }
-
-  function formatRupiah(num) {
-    return 'Rp ' + formatNominal(num);
-  }
+  function formatNominal(num) { return (Number(num) || 0).toLocaleString('en-US'); }
+  function formatRupiah(num) { return 'Rp ' + formatNominal(num); }
 
   function formatTanggalIndo(isoRaw) {
     if (!isoRaw) return '-';
@@ -973,54 +541,26 @@
     const hargaRaw = hargaEl.value.trim();
     const harga = parseAngkaKoma(hargaRaw);
 
-    if (!nama) {
-      alert('Masukkan nama barang terlebih dahulu.');
-      namaEl.focus();
-      return;
-    }
-    if (isNaN(qty) || qty <= 0) {
-      alert('Masukkan quantity yang valid.');
-      qtyEl.focus();
-      return;
-    }
-    if (hargaRaw === '' || isNaN(harga) || harga < 0) {
-      alert('Masukkan harga satuan yang valid.');
-      hargaEl.focus();
-      return;
-    }
+    if (!nama) { alert('Masukkan nama barang terlebih dahulu.'); namaEl.focus(); return; }
+    if (isNaN(qty) || qty <= 0) { alert('Masukkan quantity yang valid.'); qtyEl.focus(); return; }
+    if (hargaRaw === '' || isNaN(harga) || harga < 0) { alert('Masukkan harga satuan yang valid.'); hargaEl.focus(); return; }
 
-    const subtotalKotor = qty * harga;
-    const total = Math.max(0, subtotalKotor - diskon);
-
-    const itemObj = {
-      nama: nama,
-      qty: qty,
-      per: per,
-      diskon: diskon,
-      harga: harga,
-      total: total
-    };
+    const itemObj = { nama, qty, per, diskon, harga, total: Math.max(0, (qty * harga) - diskon) };
 
     if (editIndex >= 0) {
       itemsBon[editIndex] = itemObj;
       batalEdit();
     } else {
       itemsBon.push(itemObj);
-      namaEl.value = '';
-      qtyEl.value = '';
-      perEl.value = '';
-      diskonEl.value = '';
-      hargaEl.value = '';
+      namaEl.value = ''; qtyEl.value = ''; perEl.value = ''; diskonEl.value = ''; hargaEl.value = '';
       namaEl.focus();
     }
-
     renderBon();
   }
 
   function mulaiEditItem(index) {
     const item = itemsBon[index];
     if (!item) return;
-
     editIndex = index;
     document.getElementById('itemNama').value = item.nama;
     document.getElementById('itemQty').value = item.qty;
@@ -1032,7 +572,6 @@
     btnSubmit.textContent = 'Simpan Perubahan';
     btnSubmit.classList.add('editing');
     document.getElementById('btnCancelEdit').style.display = 'inline-block';
-
     document.getElementById('itemNama').focus();
     renderBon();
   }
@@ -1054,11 +593,8 @@
 
   function hapusItem(event, index) {
     event.stopPropagation();
-    if (editIndex === index) {
-      batalEdit();
-    } else if (editIndex > index) {
-      editIndex--;
-    }
+    if (editIndex === index) batalEdit();
+    else if (editIndex > index) editIndex--;
     itemsBon.splice(index, 1);
     renderBon();
   }
@@ -1072,12 +608,11 @@
 
   function renderBon() {
     const tglRaw = document.getElementById('inputTanggal').value;
-    const tglTampil = formatTanggalIndo(tglRaw);
     const pembayaran = document.getElementById('inputPembayaran').value;
     const namaPelanggan = document.getElementById('inputNamaPelanggan').value.trim();
 
     document.getElementById('viewPembayaran').textContent = 'Bayar: ' + pembayaran;
-    document.getElementById('viewTanggal').textContent = 'Tgl: ' + tglTampil;
+    document.getElementById('viewTanggal').textContent = 'Tgl: ' + formatTanggalIndo(tglRaw);
     document.getElementById('viewNamaPelanggan').textContent = 'Pelanggan: ' + (namaPelanggan || '-');
 
     const inputBody = document.getElementById('daftarInputBody');
@@ -1095,20 +630,17 @@
       return;
     }
 
-    inputBody.innerHTML = itemsBon.map((it, idx) => {
-      const rowClass = (idx === editIndex) ? 'clickable-row active-edit-row' : 'clickable-row';
-      return `
-        <tr class="${rowClass}" onclick="mulaiEditItem(${idx})" title="Klik untuk edit barang ini">
-          <td>${escapeHtml(it.nama)}</td>
-          <td class="num-right">${it.qty}</td>
-          <td class="num-center">${escapeHtml(it.per || '-')}</td>
-          <td class="num-right">${formatRupiah(it.diskon)}</td>
-          <td class="num-right">${formatRupiah(it.harga)}</td>
-          <td class="num-right">${formatRupiah(it.total)}</td>
-          <td class="num-right"><button class="btn-del" onclick="hapusItem(event, ${idx})">Hapus</button></td>
-        </tr>
-      `;
-    }).join('');
+    inputBody.innerHTML = itemsBon.map((it, idx) => `
+      <tr class="${idx === editIndex ? 'clickable-row active-edit-row' : 'clickable-row'}" onclick="mulaiEditItem(${idx})">
+        <td>${escapeHtml(it.nama)}</td>
+        <td class="num-right">${it.qty}</td>
+        <td class="num-center">${escapeHtml(it.per || '-')}</td>
+        <td class="num-right">${formatRupiah(it.diskon)}</td>
+        <td class="num-right">${formatRupiah(it.harga)}</td>
+        <td class="num-right">${formatRupiah(it.total)}</td>
+        <td class="num-right"><button class="btn-del" onclick="hapusItem(event, ${idx})">Hapus</button></td>
+      </tr>
+    `).join('');
 
     viewBody.innerHTML = itemsBon.map(it => `
       <tr>
@@ -1121,26 +653,28 @@
     `).join('');
   }
 
-  function simpanKeHistory(silent = false) {
+  async function simpanKeHistory(silent = false) {
     if (itemsBon.length === 0) {
-      if (!silent) alert('Tambahkan minimal satu barang sebelum menyimpan ke history.');
+      if (!silent) alert('Tambahkan minimal satu barang sebelum menyimpan.');
       return false;
     }
 
     const now = new Date();
-    const jamMenit = now.toTimeString().slice(0, 5);
     const { subtotalBarang, diskonTotal, grandTotal } = hitungRingkasan();
+    const bonId = 'BON-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
 
     const record = {
-      id: 'BON-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-      savedAt: jamMenit,
+      id: bonId,
+      savedAt: now.toTimeString().slice(0, 5),
       tanggal: document.getElementById('inputTanggal').value,
       paperSize: document.getElementById('paperSize').value,
       pembayaran: document.getElementById('inputPembayaran').value,
       namaPelanggan: document.getElementById('inputNamaPelanggan').value.trim(),
-      diskonTotal: diskonTotal,
-      subtotalBarang: subtotalBarang,
-      grandTotal: grandTotal,
+      diskonTotal,
+      subtotalBarang,
+      grandTotal,
+      hutangSynced: false,
+      hutangJenis: '',
       items: itemsBon.map(it => ({ ...it }))
     };
 
@@ -1148,24 +682,103 @@
     expandedHistoryId = record.id;
     saveHistoryToStorage();
     renderHistoryTable();
-    if (!silent) showToast('Bon berhasil disimpan ke History.');
+
+    // Kirim juga ke tab BON_HISTORY di Google Sheet
+    try {
+      const baseUrl = window.location.href.split('?')[0].split('#')[0];
+      const linkDetail = `${baseUrl}?bon=${encodeURIComponent(bonId)}`;
+      const res = await postToSheet({
+        action: 'saveBonHistory',
+        ...record,
+        linkDetail
+      });
+      if (!silent) {
+        if (res.status === 'ok') showToast('Bon tersimpan di History Web & Google Sheet.');
+        else if (res.status === 'skip') showToast('Tersimpan di History Web (isi GAS_URL untuk sync ke Sheet).');
+        else showToast('Tersimpan di Web, gagal ke Sheet: ' + res.message, true);
+      }
+    } catch (err) {
+      if (!silent) showToast('Tersimpan di Web, gagal ke Sheet: ' + err.message, true);
+    }
     return true;
   }
 
-  function onSearchHistory() {
-    renderHistoryTable();
+  async function catatHistoryKeHutangSheet(event, recId) {
+    event.stopPropagation();
+    const rec = historyBon.find(r => r.id === recId);
+    if (!rec) return;
+
+    const sel = document.getElementById('jenis_' + recId);
+    const jenis = sel ? sel.value : 'CASH';
+    const btn = event.target;
+    btn.disabled = true;
+    btn.textContent = 'Menyimpan...';
+
+    try {
+      const res = await postToSheet({
+        action: 'saveHutangPiutang',
+        jenis: jenis,
+        tanggal: rec.tanggal,
+        namaPelanggan: rec.namaPelanggan || '-',
+        nominal: rec.grandTotal,
+        idBon: rec.id
+      });
+
+      if (res.status === 'ok') {
+        rec.hutangSynced = true;
+        rec.hutangJenis = jenis;
+        saveHistoryToStorage();
+        renderHistoryTable();
+        const infoSisa = jenis === 'CASH' ? '' : ` | Sisa Hutang: ${formatRupiah(res.sisaHutang)}`;
+        showToast(`${rec.namaPelanggan || 'Pelanggan'} dicatat sebagai ${jenis}${infoSisa}`, false, 'historyToast');
+      } else {
+        showToast(res.message || 'Gagal menyimpan ke Sheet.', true, 'historyToast');
+      }
+    } catch (err) {
+      showToast('Error koneksi Sheet: ' + err.message, true, 'historyToast');
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = 'Simpan ke Sheet'; }
+    }
   }
 
-  function resetSearchHistory() {
-    document.getElementById('searchPelanggan').value = '';
-    document.getElementById('searchPelanggan').focus();
-    renderHistoryTable();
+  async function simpanPembayaranKeSheet() {
+    const tanggal = document.getElementById('payTanggal').value;
+    const nama = document.getElementById('payNamaPelanggan').value.trim();
+    const nominal = parseAngkaKoma(document.getElementById('payNominal').value);
+    const keterangan = document.getElementById('payKeterangan').value.trim() || 'Pembayaran Hutang';
+
+    if (!nama) { alert('Masukkan nama pelanggan.'); return; }
+    if (!nominal || nominal <= 0) { alert('Masukkan nominal pembayaran yang valid.'); return; }
+
+    const btn = document.getElementById('btnSavePayment');
+    btn.disabled = true;
+    btn.textContent = 'Menyimpan...';
+
+    try {
+      const res = await postToSheet({
+        action: 'savePembayaran',
+        tanggal,
+        namaPelanggan: nama,
+        nominal,
+        keterangan
+      });
+      if (res.status === 'ok') {
+        document.getElementById('payNominal').value = '';
+        showToast(`Pembayaran ${formatRupiah(nominal)} untuk ${nama} tersimpan. Sisa Hutang: ${formatRupiah(res.sisaHutang)}`, false, 'historyToast');
+      } else {
+        showToast(res.message || 'Gagal menyimpan pembayaran.', true, 'historyToast');
+      }
+    } catch (err) {
+      showToast('Error koneksi Sheet: ' + err.message, true, 'historyToast');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Simpan Pembayaran ke Sheet';
+    }
   }
 
-  function toggleDetailHistory(recId) {
-    expandedHistoryId = (expandedHistoryId === recId) ? null : recId;
-    renderHistoryTable();
-  }
+  function onSearchHistory() { renderHistoryTable(); }
+  function resetSearchHistory() { document.getElementById('searchPelanggan').value = ''; renderHistoryTable(); }
+  function toggleDetailHistory(recId) { expandedHistoryId = (expandedHistoryId === recId) ? null : recId; renderHistoryTable(); }
 
   function renderHistoryTable() {
     const tbody = document.getElementById('historyTableBody');
@@ -1173,40 +786,36 @@
 
     const filteredList = historyBon.filter(rec => {
       if (!keyword) return true;
-      const nama = String(rec.namaPelanggan || '').toLowerCase();
-      return nama.includes(keyword);
+      return String(rec.namaPelanggan || '').toLowerCase().includes(keyword);
     });
 
     if (historyBon.length === 0) {
       tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--muted);">Belum ada history bon tersimpan.</td></tr>';
       return;
     }
-
     if (filteredList.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted);">Tidak ada bon atas nama pelanggan "<strong>${escapeHtml(keyword)}</strong>".</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted);">Tidak ada bon atas nama "<strong>${escapeHtml(keyword)}</strong>".</td></tr>`;
       return;
     }
 
     tbody.innerHTML = filteredList.map(rec => {
       const isExpanded = (expandedHistoryId === rec.id);
       const arrow = isExpanded ? '▼' : '▶';
-      const rowCls = isExpanded ? 'clickable-row history-row-expanded' : 'clickable-row';
       const itemsList = Array.isArray(rec.items) ? rec.items : [];
+      const defaultJenis = rec.pembayaran === 'HUTANG' ? 'HUTANG BARU' : 'CASH';
 
       let detailRowHtml = '';
       if (isExpanded) {
-        const itemsRows = itemsList.length > 0
-          ? itemsList.map((it, i) => `
-              <tr>
-                <td>${i + 1}. ${escapeHtml(it.nama)}</td>
-                <td class="num-right">${it.qty}</td>
-                <td class="num-center">${escapeHtml(it.per || '-')}</td>
-                <td class="num-right">${it.diskon > 0 ? formatRupiah(it.diskon) : '-'}</td>
-                <td class="num-right">${formatRupiah(it.harga)}</td>
-                <td class="num-right"><strong>${formatRupiah(it.total)}</strong></td>
-              </tr>
-            `).join('')
-          : '<tr><td colspan="6" style="text-align:center; color:var(--muted);">Tidak ada rincian barang.</td></tr>';
+        const itemsRows = itemsList.map((it, i) => `
+          <tr>
+            <td>${i + 1}. ${escapeHtml(it.nama)}</td>
+            <td class="num-right">${it.qty}</td>
+            <td class="num-center">${escapeHtml(it.per || '-')}</td>
+            <td class="num-right">${it.diskon > 0 ? formatRupiah(it.diskon) : '-'}</td>
+            <td class="num-right">${formatRupiah(it.harga)}</td>
+            <td class="num-right"><strong>${formatRupiah(it.total)}</strong></td>
+          </tr>
+        `).join('');
 
         detailRowHtml = `
           <tr>
@@ -1227,16 +836,10 @@
                       <th class="num-right">Total</th>
                     </tr>
                   </thead>
-                  <tbody>
-                    ${itemsRows}
-                  </tbody>
+                  <tbody>${itemsRows}</tbody>
                 </table>
                 <div class="history-detail-footer">
-                  <span>
-                    Subtotal: <strong>${formatRupiah(rec.subtotalBarang || rec.grandTotal)}</strong> |
-                    Diskon Total: <strong>${formatRupiah(rec.diskonTotal || 0)}</strong> |
-                    Total Akhir: <strong>${formatRupiah(rec.grandTotal)}</strong>
-                  </span>
+                  <span>Subtotal: <strong>${formatRupiah(rec.subtotalBarang || rec.grandTotal)}</strong> | Diskon: <strong>${formatRupiah(rec.diskonTotal || 0)}</strong> | Total Akhir: <strong>${formatRupiah(rec.grandTotal)}</strong></span>
                 </div>
               </div>
             </td>
@@ -1245,11 +848,20 @@
       }
 
       return `
-        <tr class="${rowCls}" onclick="toggleDetailHistory('${rec.id}')" title="Klik untuk melihat/tutup rincian barang">
+        <tr class="${isExpanded ? 'clickable-row history-row-expanded' : 'clickable-row'}" onclick="toggleDetailHistory('${rec.id}')">
           <td><span style="font-size:0.72rem; margin-right:4px; color:var(--primary);">${arrow}</span>${formatTanggalIndo(rec.tanggal)} <small style="color:var(--muted);">${rec.savedAt || ''}</small></td>
-          <td>${escapeHtml(rec.namaPelanggan || '-')}</td>
-          <td><strong>${escapeHtml(rec.pembayaran || 'CASH')}</strong></td>
-          <td class="num-right"><strong>${formatRupiah(rec.grandTotal)}</strong></td>
+          <td>${escapeHtml(rec.namaPelanggan || '-')}${rec.hutangSynced ? `<span class="badge-synced">✓ ${escapeHtml(rec.hutangJenis)}</span>` : ''}</td>
+          <td><strong>${escapeHtml(formatRupiah(rec.grandTotal))}</strong></td>
+          <td onclick="event.stopPropagation()">
+            <div style="display:flex; gap:6px; align-items:center;">
+              <select class="select-jenis" id="jenis_${rec.id}">
+                <option value="CASH" ${defaultJenis === 'CASH' ? 'selected' : ''}>CASH</option>
+                <option value="AWAL HUTANG">AWAL HUTANG</option>
+                <option value="HUTANG BARU" ${defaultJenis === 'HUTANG BARU' ? 'selected' : ''}>HUTANG BARU</option>
+              </select>
+              <button class="btn-sheet" onclick="catatHistoryKeHutangSheet(event, '${rec.id}')">Simpan ke Sheet</button>
+            </div>
+          </td>
           <td class="num-right">
             <button class="btn-load" onclick="muatDariHistory(event, '${rec.id}')">Muat</button>
             <button class="btn-del" onclick="hapusSatuHistory(event, '${rec.id}')">Hapus</button>
@@ -1264,58 +876,40 @@
     event.stopPropagation();
     const rec = historyBon.find(r => r.id === recId);
     if (!rec) return;
-
     batalEdit();
     document.getElementById('inputTanggal').value = rec.tanggal || '';
-    if (rec.paperSize) {
-      document.getElementById('paperSize').value = rec.paperSize;
-      changePaperSize();
-    }
+    if (rec.paperSize) { document.getElementById('paperSize').value = rec.paperSize; changePaperSize(); }
     document.getElementById('inputPembayaran').value = rec.pembayaran || 'CASH';
     document.getElementById('inputNamaPelanggan').value = rec.namaPelanggan || '';
     document.getElementById('inputDiskonTotal').value = rec.diskonTotal > 0 ? formatNominal(rec.diskonTotal) : '';
     itemsBon = Array.isArray(rec.items) ? rec.items.map(it => ({ ...it })) : [];
-
     renderBon();
     switchTab('buat');
-    showToast('Data bon dari history dimuat ke form.');
   }
 
   function hapusSatuHistory(event, recId) {
     event.stopPropagation();
     if (!confirm('Hapus bon ini dari history?')) return;
-    if (expandedHistoryId === recId) {
-      expandedHistoryId = null;
-    }
+    if (expandedHistoryId === recId) expandedHistoryId = null;
     historyBon = historyBon.filter(r => r.id !== recId);
     saveHistoryToStorage();
     renderHistoryTable();
   }
 
   function hapusSemuaHistory() {
-    if (historyBon.length === 0) return;
-    if (!confirm('Hapus seluruh riwayat pembuatan bon?')) return;
-    historyBon = [];
-    expandedHistoryId = null;
-    saveHistoryToStorage();
-    renderHistoryTable();
+    if (historyBon.length === 0 || !confirm('Hapus seluruh riwayat pembuatan bon?')) return;
+    historyBon = []; expandedHistoryId = null; saveHistoryToStorage(); renderHistoryTable();
   }
 
   function cetakBon() {
-    if (itemsBon.length === 0) {
-      alert('Tambahkan minimal satu barang sebelum mencetak bon.');
-      return;
-    }
+    if (itemsBon.length === 0) { alert('Tambahkan minimal satu barang sebelum mencetak bon.'); return; }
     simpanKeHistory(true);
     window.print();
   }
 
   function resetBon() {
-    if (itemsBon.length > 0 && !confirm('Kosongkan semua item bon saat ini?')) {
-      return;
-    }
-    itemsBon = [];
-    batalEdit();
+    if (itemsBon.length > 0 && !confirm('Kosongkan semua item bon saat ini?')) return;
+    itemsBon = []; batalEdit();
     document.getElementById('inputPembayaran').value = 'CASH';
     document.getElementById('inputNamaPelanggan').value = '';
     document.getElementById('inputDiskonTotal').value = '';
@@ -1323,11 +917,7 @@
   }
 
   function escapeHtml(text) {
-    return String(text)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+    return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 </script>
 </body>
