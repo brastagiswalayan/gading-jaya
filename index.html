@@ -60,17 +60,6 @@
       letter-spacing: 0.8px;
       line-height: 1.25;
     }
-    .welcome-meta {
-      background: rgba(15, 23, 42, 0.35);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      border-radius: 14px;
-      padding: 20px 24px;
-      margin-bottom: 28px;
-      text-align: left;
-      line-height: 1.85;
-      font-size: 0.98rem;
-    }
-    .welcome-meta strong { color: #93c5fd; }
     .btn-enter-system {
       width: 100%;
       border: none;
@@ -88,12 +77,21 @@
       transform: translateY(-1px);
       box-shadow: 0 12px 24px rgba(0, 0, 0, 0.24);
     }
+    .welcome-footer-meta {
+      margin-top: 14px;
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.82);
+      white-space: nowrap;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .welcome-footer-meta span { margin: 0 6px; opacity: 0.55; }
 
     .app-shell { display: none; }
     .app-shell.active { display: block; }
 
-    .tab-nav { display: flex; gap: 10px; margin-bottom: 16px; background: var(--card); padding: 8px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05); }
-    .tab-btn { flex: 1; border: none; background: transparent; color: var(--muted); font-size: 0.92rem; font-weight: 700; padding: 11px 14px; border-radius: 8px; cursor: pointer; transition: 0.15s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .tab-nav { display: flex; gap: 8px; margin-bottom: 16px; background: var(--card); padding: 8px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05); flex-wrap: wrap; }
+    .tab-btn { flex: 1; min-width: 160px; border: none; background: transparent; color: var(--muted); font-size: 0.9rem; font-weight: 700; padding: 11px 12px; border-radius: 8px; cursor: pointer; transition: 0.15s; display: flex; align-items: center; justify-content: center; gap: 8px; }
     .tab-btn:hover { background: #f1f5f9; color: var(--text); }
     .tab-btn.active { background: var(--primary); color: #ffffff; }
     .tab-badge { background: rgba(255, 255, 255, 0.22); padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; }
@@ -155,6 +153,7 @@
     .select-jenis { padding: 5px 7px; font-size: 0.8rem; width: auto; min-width: 130px; border-radius: 5px; font-weight: 600; }
     .badge-synced { display: inline-block; font-size: 0.72rem; font-weight: 700; background: #dcfce7; color: #166534; padding: 2px 7px; border-radius: 99px; margin-left: 4px; }
     .badge-status { display: inline-block; font-size: 0.74rem; font-weight: 700; background: #dbeafe; color: var(--primary); padding: 2px 8px; border-radius: 99px; }
+    .badge-hutang { display: inline-block; font-size: 0.76rem; font-weight: 800; background: #fee2e2; color: var(--danger); padding: 3px 9px; border-radius: 99px; }
 
     .hint-edit { font-size: 0.8rem; color: var(--muted); margin-top: 8px; }
     .summary-box-input { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; margin-top: 12px; font-size: 0.88rem; }
@@ -204,7 +203,7 @@
 
     @media print {
       body { background: #fff; padding: 0; margin: 0; }
-      .welcome-screen, .tab-nav, #tabPelanggan, #tabHistory, .left-column, .btn, .no-print { display: none !important; }
+      .welcome-screen, .tab-nav, #tabPelanggan, #tabHistory, #tabDaftarHutang, .left-column, .btn, .no-print { display: none !important; }
       .app-shell { display: block !important; }
       #tabBuatBon.tab-content { display: block !important; }
       .app-wrapper { display: block; max-width: 100%; margin: 0; }
@@ -224,12 +223,10 @@
   <div class="welcome-card">
     <div class="welcome-badge">Gading Jaya</div>
     <h1 class="welcome-title">WELCOME TO GADING JAYA CASHIER SYSTEM</h1>
-    <div class="welcome-meta">
-      <div><strong>System Created by :</strong> John Priestley</div>
-      <div><strong>Created @</strong>December 2025</div>
-      <div><strong>More info :</strong> 081396463597</div>
-    </div>
     <button class="btn-enter-system" onclick="enterSystem()">Masuk ke Sistem →</button>
+    <div class="welcome-footer-meta">
+      Created by : John Priestley<span>|</span>Created @December 2026<span>|</span>More info : 081396463597
+    </div>
   </div>
 </section>
 
@@ -241,6 +238,9 @@
     <button class="tab-btn active" id="btnTabBuat" onclick="switchTab('buat')">Pembuatan Bon</button>
     <button class="tab-btn" id="btnTabHistory" onclick="switchTab('history')">
       History Pembuatan Bon <span class="tab-badge" id="historyCountBadge">0</span>
+    </button>
+    <button class="tab-btn" id="btnTabDaftarHutang" onclick="switchTab('hutang')">
+      Daftar hutang <span class="tab-badge" id="hutangCountBadge">0</span>
     </button>
   </div>
 
@@ -563,6 +563,36 @@
       <div id="summaryToast" class="status-toast"></div>
     </div>
   </div>
+
+  <!-- TAB 4: DAFTAR HUTANG -->
+  <div class="tab-content" id="tabDaftarHutang">
+    <div class="panel">
+      <div class="panel-title">
+        <span>Daftar hutang</span>
+        <button class="btn-refresh-sheet" onclick="fetchHutangDataFromSheet(true)">Refresh Data Sheet</button>
+      </div>
+
+      <div class="hint-edit" style="margin-top:0; margin-bottom:12px;">
+        Menampilkan hanya pelanggan yang masih memiliki sisa hutang belum lunas. Klik nama pelanggan untuk melihat <strong>5 history transaksi terakhir</strong>.
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>Nama Pelanggan</th>
+              <th class="num-right">Sisa Hutang</th>
+            </tr>
+          </thead>
+          <tbody id="daftarHutangBody">
+            <tr><td colspan="2" style="text-align:center; color:var(--muted);">Belum ada pelanggan dengan sisa hutang.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div id="daftarHutangToast" class="status-toast"></div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -575,6 +605,7 @@
   let editIndex = -1;
   let historyBon = [];
   let expandedHistoryId = null;
+  let expandedHutangCustomer = null;
   let customersList = [];
   let hutangRows = [];
 
@@ -595,6 +626,7 @@
     loadHistoryFromStorage();
     updateHistoryBadge();
     renderHistoryTable();
+    renderDaftarHutang();
     changePaperSize();
     renderBon();
   };
@@ -678,7 +710,10 @@
 
   async function fetchHutangDataFromSheet(showNotice = false) {
     if (!GAS_URL || GAS_URL.includes('PASTE_URL')) {
-      if (showNotice) showToast('Isi GAS_URL terlebih dahulu untuk memuat summary dari Sheet.', true, 'summaryToast');
+      if (showNotice) {
+        showToast('Isi GAS_URL terlebih dahulu untuk memuat data dari Sheet.', true, 'summaryToast');
+        showToast('Isi GAS_URL terlebih dahulu untuk memuat daftar hutang.', true, 'daftarHutangToast');
+      }
       return;
     }
     try {
@@ -688,13 +723,110 @@
       if (data.status === 'ok' && Array.isArray(data.rows)) {
         hutangRows = data.rows;
         renderSummaryHutang();
-        if (showNotice) showToast('Summary berhasil diperbarui dari Google Sheet.', false, 'summaryToast');
+        renderDaftarHutang();
+        if (showNotice) {
+          showToast('Data berhasil diperbarui dari Google Sheet.', false, 'summaryToast');
+          showToast('Daftar hutang diperbarui dari Google Sheet.', false, 'daftarHutangToast');
+        }
       } else if (showNotice) {
         showToast(data.message || 'Gagal memuat data summary.', true, 'summaryToast');
       }
     } catch (err) {
-      if (showNotice) showToast('Error memuat summary: ' + err.message, true, 'summaryToast');
+      if (showNotice) {
+        showToast('Error memuat summary: ' + err.message, true, 'summaryToast');
+        showToast('Error memuat daftar hutang: ' + err.message, true, 'daftarHutangToast');
+      }
     }
+  }
+
+  function renderDaftarHutang() {
+    const tbody = document.getElementById('daftarHutangBody');
+    const badge = document.getElementById('hutangCountBadge');
+    const byCustomer = new Map();
+
+    hutangRows.forEach(r => {
+      const nama = String(r.namaPelanggan || '').trim();
+      if (!nama) return;
+      const ket = String(r.keterangan || '').toLowerCase();
+      if (!byCustomer.has(nama)) {
+        byCustomer.set(nama, { nama, sisaHutang: 0, txList: [] });
+      }
+      const entry = byCustomer.get(nama);
+      entry.txList.push(r);
+      if (ket !== 'cash') {
+        entry.sisaHutang = Number(r.sisaHutang) || 0;
+      }
+    });
+
+    const debtors = Array.from(byCustomer.values())
+      .filter(d => d.sisaHutang > 0)
+      .sort((a, b) => b.sisaHutang - a.sisaHutang);
+
+    badge.textContent = debtors.length;
+
+    if (debtors.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="2" style="text-align:center; color:var(--muted);">Belum ada pelanggan dengan sisa hutang.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = debtors.map(d => {
+      const isOpen = expandedHutangCustomer === d.nama;
+      const arrow = isOpen ? '▼' : '▶';
+      const last5 = d.txList.slice(-5).reverse();
+
+      let detailHtml = '';
+      if (isOpen) {
+        const rowsHtml = last5.map((tx, idx) => `
+          <tr>
+            <td>${idx + 1}. ${formatTanggalIndo(tx.tanggal)}</td>
+            <td>${escapeHtml(tx.keterangan || '-')}</td>
+            <td class="num-right">${formatRupiah(tx.hutangAwal || 0)}</td>
+            <td class="num-right">${formatRupiah(tx.hutangBaru || 0)}</td>
+            <td class="num-right">${formatRupiah(tx.pembayaran || 0)}</td>
+            <td class="num-right"><strong>${formatRupiah(tx.sisaHutang || 0)}</strong></td>
+          </tr>
+        `).join('');
+
+        detailHtml = `
+          <tr>
+            <td colspan="2" class="history-detail-cell">
+              <div class="history-detail-box">
+                <div class="history-detail-header">
+                  <span>5 History Transaksi Terakhir — ${escapeHtml(d.nama)}</span>
+                  <span>Sisa Hutang: ${formatRupiah(d.sisaHutang)}</span>
+                </div>
+                <table class="history-sub-table">
+                  <thead>
+                    <tr>
+                      <th>Tanggal</th>
+                      <th>Keterangan</th>
+                      <th class="num-right">Hutang Awal</th>
+                      <th class="num-right">Hutang Baru</th>
+                      <th class="num-right">Pembayaran</th>
+                      <th class="num-right">Sisa Hutang</th>
+                    </tr>
+                  </thead>
+                  <tbody>${rowsHtml}</tbody>
+                </table>
+              </div>
+            </td>
+          </tr>
+        `;
+      }
+
+      return `
+        <tr class="${isOpen ? 'clickable-row history-row-expanded' : 'clickable-row'}" onclick="toggleHutangCustomer('${escapeJsAttr(d.nama)}')">
+          <td><span style="font-size:0.74rem; margin-right:6px; color:var(--primary);">${arrow}</span><strong>${escapeHtml(d.nama)}</strong></td>
+          <td class="num-right"><span class="badge-hutang">${formatRupiah(d.sisaHutang)}</span></td>
+        </tr>
+        ${detailHtml}
+      `;
+    }).join('');
+  }
+
+  function toggleHutangCustomer(nama) {
+    expandedHutangCustomer = (expandedHutangCustomer === nama) ? null : nama;
+    renderDaftarHutang();
   }
 
   function renderSummaryHutang() {
@@ -776,12 +908,14 @@
     document.getElementById('btnTabPelanggan').classList.toggle('active', tabName === 'pelanggan');
     document.getElementById('btnTabBuat').classList.toggle('active', tabName === 'buat');
     document.getElementById('btnTabHistory').classList.toggle('active', tabName === 'history');
+    document.getElementById('btnTabDaftarHutang').classList.toggle('active', tabName === 'hutang');
 
     document.getElementById('tabPelanggan').classList.toggle('active', tabName === 'pelanggan');
     document.getElementById('tabBuatBon').classList.toggle('active', tabName === 'buat');
     document.getElementById('tabHistory').classList.toggle('active', tabName === 'history');
+    document.getElementById('tabDaftarHutang').classList.toggle('active', tabName === 'hutang');
 
-    if (tabName === 'history') fetchHutangDataFromSheet(false);
+    if (tabName === 'history' || tabName === 'hutang') fetchHutangDataFromSheet(false);
   }
 
   function updateHistoryBadge() {
@@ -790,6 +924,7 @@
 
   function showToast(msg, isError = false, targetId = 'statusToast') {
     const el = document.getElementById(targetId);
+    if (!el) return;
     el.textContent = msg;
     el.classList.toggle('error', isError);
     el.style.display = 'block';
@@ -1249,6 +1384,10 @@
 
   function escapeHtml(text) {
     return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function escapeJsAttr(text) {
+    return String(text).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
   }
 </script>
 </body>
