@@ -898,18 +898,33 @@
       return;
     }
     setSyncBadge('', 'Sync...');
-    try {
-      await Promise.all([
-        fetchCustomersFromSheet(),
-        fetchBonHistoryFromSheet(),
-        fetchHutangDataFromSheet(false),
-        fetchItemCatalogFromSheet()
-      ]);
+
+    const results = await Promise.allSettled([
+      fetchCustomersFromSheet(),
+      fetchBonHistoryFromSheet(),
+      fetchHutangDataFromSheet(false),
+      fetchItemCatalogFromSheet()
+    ]);
+
+    const bonResult = results[1];
+    const anyRejected = results.some(r => r.status === 'rejected');
+
+    if (bonResult.status === 'rejected') {
+      setSyncBadge('err', 'History Err');
+      if (showNotice) {
+        showStatusPopup('Daftar hutang tersinkron, tapi History Bon gagal: ' + bonResult.reason.message, true, 'Sync Sebagian');
+      }
+      return;
+    }
+
+    if (anyRejected) {
+      setSyncBadge('err', 'Partial');
+    } else {
       setSyncBadge('ok', 'Synced');
-      if (showNotice) showStatusPopup('Data History Bon, Hutang, Pelanggan, dan Barang berhasil disinkronkan dari Google Sheet.', false, 'Sinkronisasi Berhasil');
-    } catch (err) {
-      setSyncBadge('err', 'Sync Err');
-      if (showNotice) showStatusPopup('Gagal sinkronisasi: ' + err.message, true);
+    }
+
+    if (showNotice) {
+      showStatusPopup('Data History Bon, Hutang, Pelanggan, dan Barang berhasil disinkronkan dari Google Sheet.', false, 'Sinkronisasi Berhasil');
     }
   }
 
@@ -1120,36 +1135,29 @@
     }
   }
 
-  async function fetchCustomersFromSheet() {
-    if (!GAS_URL || GAS_URL.includes('PASTE_URL')) return;
-    const url = GAS_URL + (GAS_URL.includes('?') ? '&' : '?') + 'action=getCustomers&t=' + Date.now();
-    const res = await fetch(url);
-    const data = await res.json();
-    if (data.status === 'ok' && Array.isArray(data.customers)) {
-      customersList = data.customers;
-      localStorage.setItem(CUSTOMERS_CACHE_KEY, JSON.stringify(customersList));
-      renderCustomersUI();
-      if (data.nextId) document.getElementById('custId').value = data.nextId;
-    }
-  }
-
   async function fetchBonHistoryFromSheet() {
     if (!GAS_URL || GAS_URL.includes('PASTE_URL')) return;
     const url = GAS_URL + (GAS_URL.includes('?') ? '&' : '?') + 'action=getBonHistory&t=' + Date.now();
     const res = await fetch(url);
     const data = await res.json();
-    if (data.status === 'ok' && Array.isArray(data.history)) {
-      const sheetMap = new Map();
-      data.history.forEach(rec => { if (rec && rec.id) sheetMap.set(String(rec.id), rec); });
 
-      const merged = Array.from(sheetMap.values());
-      historyBon = merged.sort((a, b) => String(b.id).localeCompare(String(a.id)));
-      saveHistoryToStorage();
-      harvestCatalogFromHistory();
-      renderHistoryTable();
+    if (data.status !== 'ok' || !Array.isArray(data.history)) {
+      throw new Error(data.message || 'Respons getBonHistory tidak valid');
     }
-  }
 
+    const sheetMap = new Map();
+    data.history.forEach(rec => {
+      if (rec && rec.id) sheetMap.set(String(rec.id), rec);
+    });
+
+    historyBon = Array.from(sheetMap.values())
+      .sort((a, b) => String(b.id).localeCompare(String(a.id)));
+
+    saveHistoryToStorage();
+    harvestCatalogFromHistory();
+    renderHistoryTable();
+  }
+  
   async function fetchHutangDataFromSheet(showNotice = false) {
     if (!GAS_URL || GAS_URL.includes('PASTE_URL')) {
       if (showNotice) showStatusPopup('Isi GAS_URL terlebih dahulu untuk memuat data dari Sheet.', true, 'Info');
