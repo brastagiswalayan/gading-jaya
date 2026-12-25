@@ -946,6 +946,29 @@
     }
   }
 
+  async function fetchCustomersFromSheet() {
+    if (!GAS_URL || GAS_URL.includes('PASTE_URL')) return;
+    const url = GAS_URL + (GAS_URL.includes('?') ? '&' : '?') + 'action=getCustomers&t=' + Date.now();
+    const res = await fetch(url);
+    const data = await res.json();
+    if (data.status === 'ok' && Array.isArray(data.customers)) {
+      customersList = data.customers;
+      localStorage.setItem(CUSTOMERS_CACHE_KEY, JSON.stringify(customersList));
+      renderCustomersUI();
+      if (data.nextId) document.getElementById('custId').value = data.nextId;
+    }
+  }
+
+  async function fetchItemCatalogFromSheet() {
+    if (!GAS_URL || GAS_URL.includes('PASTE_URL')) return;
+    const url = GAS_URL + (GAS_URL.includes('?') ? '&' : '?') + 'action=getItemCatalog&t=' + Date.now();
+    const res = await fetch(url);
+    const data = await res.json();
+    if (data.status === 'ok' && Array.isArray(data.items)) {
+      data.items.forEach(it => registerItemCatalog(it.nama, it.harga));
+    }
+  }
+
   function saveItemCatalogCache() {
     localStorage.setItem(ITEMS_CACHE_KEY, JSON.stringify(itemCatalog));
   }
