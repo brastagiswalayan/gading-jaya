@@ -1168,9 +1168,22 @@
       throw new Error(data.message || 'Respons getBonHistory tidak valid');
     }
 
+    // Simpan rincian barang lokal sementara agar tidak tertimpa jadi kosong
+    const localItemsMap = new Map();
+    historyBon.forEach(rec => {
+      if (rec && rec.id && Array.isArray(rec.items) && rec.items.length > 0) {
+        localItemsMap.set(String(rec.id), rec.items);
+      }
+    });
+
     const sheetMap = new Map();
     data.history.forEach(rec => {
-      if (rec && rec.id) sheetMap.set(String(rec.id), rec);
+      if (!rec || !rec.id) return;
+      const idKey = String(rec.id);
+      if ((!Array.isArray(rec.items) || rec.items.length === 0) && localItemsMap.has(idKey)) {
+        rec.items = localItemsMap.get(idKey);
+      }
+      sheetMap.set(idKey, rec);
     });
 
     historyBon = Array.from(sheetMap.values())
