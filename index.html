@@ -23,7 +23,7 @@
     .container { max-width: 1220px; margin: 0 auto; }
 
     .tab-nav { display: flex; gap: 10px; margin-bottom: 16px; background: var(--card); padding: 8px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05); }
-    .tab-btn { flex: 1; border: none; background: transparent; color: var(--muted); font-size: 0.95rem; font-weight: 700; padding: 11px 16px; border-radius: 8px; cursor: pointer; transition: 0.15s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .tab-btn { flex: 1; border: none; background: transparent; color: var(--muted); font-size: 0.92rem; font-weight: 700; padding: 11px 14px; border-radius: 8px; cursor: pointer; transition: 0.15s; display: flex; align-items: center; justify-content: center; gap: 8px; }
     .tab-btn:hover { background: #f1f5f9; color: var(--text); }
     .tab-btn.active { background: var(--primary); color: #ffffff; }
     .tab-badge { background: rgba(255, 255, 255, 0.22); padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; }
@@ -38,17 +38,19 @@
     .panel-title { margin: 0 0 14px; padding-bottom: 10px; border-bottom: 2px solid var(--bg); color: var(--primary); font-size: 1.1rem; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: 12px; }
     .grid-4 { display: grid; grid-template-columns: 1fr 1.3fr 1.2fr 1.3fr; gap: 10px; align-items: end; }
     .grid-item-row { display: grid; grid-template-columns: 1.9fr 0.8fr 1fr 1.15fr; gap: 9px; align-items: end; }
-    @media (max-width: 720px) { .grid-2, .grid-4, .grid-item-row { grid-template-columns: 1fr; } }
+    @media (max-width: 720px) { .grid-2, .grid-3, .grid-4, .grid-item-row { grid-template-columns: 1fr; } }
 
     .form-group { margin-bottom: 12px; }
     label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
     input, select { width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 7px; font-size: 0.92rem; background: #fff; color: var(--text); }
+    input[readonly] { background: #f1f5f9; color: var(--muted); font-weight: 700; }
     input:focus, select:focus { outline: none; border-color: var(--primary-light); }
 
     .search-bar { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
-    .search-bar select { flex: 1; padding: 9px 12px; font-size: 0.9rem; }
+    .search-bar input { flex: 1; padding: 9px 12px; font-size: 0.9rem; }
     .btn-clear-search { background: #e2e8f0; color: var(--text); padding: 9px 14px; border-radius: 7px; font-size: 0.84rem; font-weight: 700; border: none; cursor: pointer; white-space: nowrap; }
     .btn-row-actions { display: flex; gap: 8px; margin-top: 10px; }
     .btn-main-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
@@ -69,6 +71,7 @@
 
     .select-jenis { padding: 5px 7px; font-size: 0.8rem; width: auto; min-width: 130px; border-radius: 5px; font-weight: 600; }
     .badge-synced { display: inline-block; font-size: 0.72rem; font-weight: 700; background: #dcfce7; color: #166534; padding: 2px 7px; border-radius: 99px; margin-left: 4px; }
+    .badge-status { display: inline-block; font-size: 0.74rem; font-weight: 700; background: #dbeafe; color: var(--primary); padding: 2px 8px; border-radius: 99px; }
 
     .hint-edit { font-size: 0.8rem; color: var(--muted); margin-top: 8px; }
     .summary-box-input { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; margin-top: 12px; font-size: 0.88rem; }
@@ -92,13 +95,12 @@
     .history-detail-footer { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed #cbd5e1; font-size: 0.82rem; color: var(--muted); }
 
     .num-right { text-align: right !important; }
-    .num-center { text-align: center !important; }
-
     .status-toast { margin-top: 10px; padding: 9px 12px; border-radius: 7px; background: #dcfce7; color: #166534; font-size: 0.85rem; font-weight: 600; display: none; }
     .status-toast.error { background: #fee2e2; color: #991b1b; }
 
-    .payment-panel { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 16px; margin-top: 18px; }
-    .payment-panel h3 { margin: 0 0 12px; color: var(--primary); font-size: 1rem; }
+    /* Pemisah tegas antara History Bon dan Input Pembayaran Hutang */
+    .section-divider { border: 0; border-top: 3px dashed #cbd5e1; margin: 36px 0 28px; }
+    .payment-panel-card { background: #ffffff; border: 2px solid #bfdbfe; border-radius: 12px; padding: 22px; box-shadow: 0 4px 12px rgba(30, 58, 138, 0.08); }
 
     .preview-container { display: flex; justify-content: center; align-items: flex-start; background: #e2e8f0; padding: 16px; border-radius: 10px; overflow: hidden; }
     .receipt { background: #ffffff; color: #000000; width: 80mm; padding: 12px 14px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12); font-family: 'Courier New', Courier, monospace; font-size: 11.5px; line-height: 1.35; }
@@ -119,7 +121,7 @@
 
     @media print {
       body { background: #fff; padding: 0; margin: 0; }
-      .tab-nav, #tabHistory, .left-column, .btn, .no-print { display: none !important; }
+      .tab-nav, #tabPelanggan, #tabHistory, .left-column, .btn, .no-print { display: none !important; }
       #tabBuatBon.tab-content { display: block !important; }
       .app-wrapper { display: block; max-width: 100%; margin: 0; }
       .right-column .panel { box-shadow: none; padding: 0; margin: 0; border-radius: 0; }
@@ -131,15 +133,77 @@
 </head>
 <body>
 
+<datalist id="customerDatalist"></datalist>
+
 <div class="container">
+  <!-- NAVIGASI TAB -->
   <div class="tab-nav no-print" role="tablist">
+    <button class="tab-btn" id="btnTabPelanggan" onclick="switchTab('pelanggan')">DAFTAR PELANGGAN BARU</button>
     <button class="tab-btn active" id="btnTabBuat" onclick="switchTab('buat')">Pembuatan Bon</button>
     <button class="tab-btn" id="btnTabHistory" onclick="switchTab('history')">
       History Pembuatan Bon <span class="tab-badge" id="historyCountBadge">0</span>
     </button>
   </div>
 
-  <!-- TAB 1: PEMBUATAN BON -->
+  <!-- TAB 1: DAFTAR PELANGGAN BARU -->
+  <div class="tab-content" id="tabPelanggan">
+    <div class="panel">
+      <h2 class="panel-title">Daftar Pelanggan Baru</h2>
+
+      <div class="grid-3">
+        <div class="form-group">
+          <label>ID Pelanggan (Otomatis)</label>
+          <input type="text" id="custId" readonly value="PLG-001">
+        </div>
+        <div class="form-group">
+          <label>Nama Pelanggan *</label>
+          <input type="text" id="custNama" placeholder="Contoh: Bpk. Budi">
+        </div>
+        <div class="form-group">
+          <label>Status Pelanggan</label>
+          <input type="text" id="custStatus" readonly value="NEW">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Nomor HP (Opsional)</label>
+          <input type="text" id="custHp" placeholder="Contoh: 0812xxxxxxxx">
+        </div>
+        <div class="form-group">
+          <label>Alamat (Opsional)</label>
+          <input type="text" id="custAlamat" placeholder="Contoh: Pasar Flamboyan">
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end;">
+        <button class="btn btn-save-history" style="width:auto; padding:11px 26px;" id="btnSaveCustomer" onclick="simpanPelangganBaru()">Simpan Pelanggan Baru</button>
+      </div>
+
+      <div id="custToast" class="status-toast"></div>
+
+      <hr style="border:0; border-top:1px solid var(--bg); margin:20px 0 14px;">
+      <h3 style="margin:0 0 8px; color:var(--primary); font-size:0.98rem;">Daftar Pelanggan Terdaftar (Database Sheet)</h3>
+      <div style="overflow-x:auto;">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nama Pelanggan</th>
+              <th>Status</th>
+              <th>Nomor HP</th>
+              <th>Alamat</th>
+            </tr>
+          </thead>
+          <tbody id="customerTableBody">
+            <tr><td colspan="5" style="text-align:center; color:var(--muted);">Belum ada data pelanggan.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: PEMBUATAN BON -->
   <div class="tab-content active" id="tabBuatBon">
     <div class="app-wrapper">
       <div class="left-column">
@@ -154,28 +218,16 @@
             <div class="form-group">
               <label>Ukuran Kertas Printer</label>
               <select id="paperSize" onchange="changePaperSize()">
-                <option value="80mm" selected>Thermal 80mm</option>
+                <option value="80mm">Thermal 80mm</option>
                 <option value="58mm">Thermal 58mm</option>
-                <option value="a4">Kertas A4 / Nota Lebar</option>
+                <option value="a4" selected>Kertas A4 / Nota Lebar</option>
               </select>
             </div>
           </div>
 
-          <div class="grid-2">
-            <div class="form-group">
-              <label>Metode Pembayaran</label>
-              <select id="inputPembayaran" onchange="renderBon()">
-                <option value="CASH" selected>CASH</option>
-                <option value="HUTANG">HUTANG</option>
-                <option value="TRANSFER">TRANSFER</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label>Nama Pelanggan (Database Sheet)</label>
-              <select id="inputNamaPelanggan" onchange="renderBon()">
-                <option value="">-- Memuat database pelanggan... --</option>
-              </select>
-            </div>
+          <div class="form-group">
+            <label>Nama Pelanggan (Ketik untuk mencari dari Database Sheet)</label>
+            <input type="text" id="inputNamaPelanggan" list="customerDatalist" placeholder="Ketik nama pelanggan..." oninput="renderBon()">
           </div>
 
           <hr style="border:0; border-top:1px solid var(--bg); margin:14px 0;">
@@ -258,7 +310,7 @@
         <div class="panel">
           <h2 class="panel-title no-print">Pratinjau Bon</h2>
           <div class="preview-container">
-            <div id="receiptArea" class="receipt">
+            <div id="receiptArea" class="receipt paper-a4">
               <div class="receipt-header">
                 <div class="store-name">GADING JAYA</div>
                 <div class="store-sub">JUAL BARANG HARIAN GROSIR - ECERAN</div>
@@ -267,11 +319,8 @@
 
               <div class="receipt-meta">
                 <div class="meta-row">
-                  <span id="viewPembayaran">Bayar: CASH</span>
-                  <span id="viewTanggal">Tgl: -</span>
-                </div>
-                <div class="meta-row">
                   <span id="viewNamaPelanggan">Pelanggan: -</span>
+                  <span id="viewTanggal">Tgl: -</span>
                 </div>
               </div>
 
@@ -300,7 +349,7 @@
     </div>
   </div>
 
-  <!-- TAB 2: HISTORY PEMBUATAN BON + PEMBAYARAN HUTANG -->
+  <!-- TAB 3: HISTORY PEMBUATAN BON + PEMBAYARAN HUTANG -->
   <div class="tab-content" id="tabHistory">
     <div class="panel">
       <div class="panel-title">
@@ -309,14 +358,12 @@
       </div>
 
       <div class="search-bar">
-        <select id="searchPelanggan" onchange="onSearchHistory()">
-          <option value="">Semua Pelanggan (Database Sheet)</option>
-        </select>
+        <input type="text" id="searchPelanggan" list="customerDatalist" placeholder="Ketik nama pelanggan untuk mencari..." oninput="onSearchHistory()">
         <button class="btn-clear-search" onclick="resetSearchHistory()">Reset</button>
       </div>
 
       <div class="hint-edit" style="margin-top:0; margin-bottom:10px;">
-        Klik baris untuk melihat rincian barang. Pilih jenis hutang (<strong>AWAL HUTANG / HUTANG BARU</strong>) lalu klik <strong>Simpan ke Sheet</strong> untuk mencatat ke tab <code>HITUNGAN_HUTANG_PIUTANG</code>.
+        Klik baris untuk melihat rincian barang. Pilih <strong>CASH / AWAL HUTANG / HUTANG BARU</strong> lalu klik <strong>Simpan ke Sheet</strong> untuk mencatat ke tab <code>HITUNGAN_HUTANG_PIUTANG</code>.
       </div>
 
       <div style="overflow-x:auto;">
@@ -337,34 +384,35 @@
       </div>
 
       <div id="historyToast" class="status-toast"></div>
+    </div>
 
-      <!-- FORM PEMBAYARAN HUTANG -->
-      <div class="payment-panel">
-        <h3>Input Pembayaran Hutang</h3>
-        <div class="grid-4">
-          <div class="form-group" style="margin-bottom:0;">
-            <label>Tanggal Bayar</label>
-            <input type="date" id="payTanggal">
-          </div>
-          <div class="form-group" style="margin-bottom:0;">
-            <label>Nama Pelanggan (Database Sheet)</label>
-            <select id="payNamaPelanggan">
-              <option value="">-- Memuat database pelanggan... --</option>
-            </select>
-          </div>
-          <div class="form-group" style="margin-bottom:0;">
-            <label>Nominal Pembayaran (Rp)</label>
-            <input type="text" inputmode="numeric" id="payNominal" placeholder="5,000,000" oninput="formatInputKoma(this)">
-          </div>
-          <div class="form-group" style="margin-bottom:0;">
-            <label>Keterangan</label>
-            <input type="text" id="payKeterangan" value="Pembayaran Hutang">
-          </div>
+    <!-- PEMISAH JELAS & PANEL INPUT PEMBAYARAN HUTANG -->
+    <hr class="section-divider">
+
+    <div class="payment-panel-card">
+      <h2 class="panel-title" style="border-bottom-color:#dbeafe; margin-bottom:16px;">Input Pembayaran Hutang</h2>
+      <div class="grid-4">
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Tanggal Bayar</label>
+          <input type="date" id="payTanggal">
         </div>
-        <div style="margin-top:12px; display:flex; justify-content:flex-end;">
-          <button class="btn btn-save-history" style="width:auto; padding:10px 22px;" id="btnSavePayment" onclick="simpanPembayaranKeSheet()">Simpan Pembayaran ke Sheet</button>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Nama Pelanggan (Ketik / Pilih)</label>
+          <input type="text" id="payNamaPelanggan" list="customerDatalist" placeholder="Ketik nama pelanggan...">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Nominal Pembayaran (Rp)</label>
+          <input type="text" inputmode="numeric" id="payNominal" placeholder="5,000,000" oninput="formatInputKoma(this)">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Keterangan</label>
+          <input type="text" id="payKeterangan" value="Pembayaran Hutang">
         </div>
       </div>
+      <div style="margin-top:16px; display:flex; justify-content:flex-end;">
+        <button class="btn btn-save-history" style="width:auto; padding:11px 26px;" id="btnSavePayment" onclick="simpanPembayaranKeSheet()">Simpan Pembayaran ke Sheet</button>
+      </div>
+      <div id="paymentToast" class="status-toast"></div>
     </div>
   </div>
 </div>
@@ -390,7 +438,7 @@
     document.getElementById('payTanggal').value = iso;
 
     loadCustomersCache();
-    renderCustomerDropdowns();
+    renderCustomersUI();
     fetchCustomersFromSheet();
 
     loadHistoryFromStorage();
@@ -399,6 +447,18 @@
     changePaperSize();
     renderBon();
   };
+
+  function getLocalNextCustomerId() {
+    let maxNum = 0;
+    customersList.forEach(c => {
+      const m = String(c.id || '').match(/(\d+)/);
+      if (m) {
+        const n = parseInt(m[1], 10);
+        if (n > maxNum) maxNum = n;
+      }
+    });
+    return 'PLG-' + String(maxNum + 1).padStart(3, '0');
+  }
 
   function loadCustomersCache() {
     try {
@@ -410,33 +470,28 @@
     }
   }
 
-  function renderCustomerDropdowns() {
-    const inputSel = document.getElementById('inputNamaPelanggan');
-    const paySel = document.getElementById('payNamaPelanggan');
-    const searchSel = document.getElementById('searchPelanggan');
-
-    const prevInput = inputSel.value;
-    const prevPay = paySel.value;
-    const prevSearch = searchSel.value;
-
-    if (customersList.length === 0) {
-      inputSel.innerHTML = '<option value="">-- Belum ada data di DATABASE_PELANGGAN --</option>';
-      paySel.innerHTML = '<option value="">-- Belum ada data di DATABASE_PELANGGAN --</option>';
-    } else {
-      const opts = '<option value="">-- Pilih Pelanggan --</option>' + customersList.map(c =>
-        `<option value="${escapeHtml(c.nama)}">${escapeHtml(c.nama)}${c.status ? ' (' + escapeHtml(c.status) + ')' : ''}</option>`
-      ).join('');
-      inputSel.innerHTML = opts;
-      paySel.innerHTML = opts;
-    }
-
-    searchSel.innerHTML = '<option value="">Semua Pelanggan (Database Sheet)</option>' + customersList.map(c =>
-      `<option value="${escapeHtml(c.nama.toLowerCase())}">${escapeHtml(c.nama)}</option>`
+  function renderCustomersUI() {
+    const datalist = document.getElementById('customerDatalist');
+    datalist.innerHTML = customersList.map(c =>
+      `<option value="${escapeHtml(c.nama)}">${escapeHtml(c.id)}${c.status ? ' - ' + escapeHtml(c.status) : ''}</option>`
     ).join('');
 
-    if (prevInput) inputSel.value = prevInput;
-    if (prevPay) paySel.value = prevPay;
-    if (prevSearch) searchSel.value = prevSearch;
+    document.getElementById('custId').value = getLocalNextCustomerId();
+
+    const tbody = document.getElementById('customerTableBody');
+    if (customersList.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--muted);">Belum ada data pelanggan.</td></tr>';
+    } else {
+      tbody.innerHTML = customersList.map(c => `
+        <tr>
+          <td><strong>${escapeHtml(c.id || '-')}</strong></td>
+          <td>${escapeHtml(c.nama)}</td>
+          <td><span class="badge-status">${escapeHtml(c.status || 'NEW')}</span></td>
+          <td>${escapeHtml(c.hp || '-')}</td>
+          <td>${escapeHtml(c.alamat || '-')}</td>
+        </tr>
+      `).join('');
+    }
   }
 
   async function fetchCustomersFromSheet() {
@@ -448,20 +503,74 @@
       if (data.status === 'ok' && Array.isArray(data.customers)) {
         customersList = data.customers;
         localStorage.setItem(CUSTOMERS_CACHE_KEY, JSON.stringify(customersList));
-        renderCustomerDropdowns();
-        renderBon();
+        renderCustomersUI();
+        if (data.nextId) document.getElementById('custId').value = data.nextId;
       }
     } catch (e) {
-      // Tetap gunakan cache lokal jika offline
+      // Gunakan cache lokal jika sedang offline
+    }
+  }
+
+  async function simpanPelangganBaru() {
+    const namaEl = document.getElementById('custNama');
+    const hpEl = document.getElementById('custHp');
+    const alamatEl = document.getElementById('custAlamat');
+    const nama = namaEl.value.trim();
+    const hp = hpEl.value.trim();
+    const alamat = alamatEl.value.trim();
+
+    if (!nama) {
+      alert('Nama pelanggan wajib diisi.');
+      namaEl.focus();
+      return;
+    }
+
+    const btn = document.getElementById('btnSaveCustomer');
+    btn.disabled = true;
+    btn.textContent = 'Menyimpan...';
+
+    try {
+      const res = await postToSheet({
+        action: 'addCustomer',
+        nama,
+        status: 'NEW',
+        hp,
+        alamat
+      });
+
+      if (res.status === 'ok') {
+        customersList.push(res.customer);
+        localStorage.setItem(CUSTOMERS_CACHE_KEY, JSON.stringify(customersList));
+        renderCustomersUI();
+        if (res.nextId) document.getElementById('custId').value = res.nextId;
+        namaEl.value = ''; hpEl.value = ''; alamatEl.value = '';
+        showToast(`Pelanggan ${res.customer.nama} (${res.customer.id}) berhasil didaftarkan.`, false, 'custToast');
+      } else if (res.status === 'skip') {
+        const localCust = { id: getLocalNextCustomerId(), nama, status: 'NEW', hp, alamat };
+        customersList.push(localCust);
+        localStorage.setItem(CUSTOMERS_CACHE_KEY, JSON.stringify(customersList));
+        renderCustomersUI();
+        namaEl.value = ''; hpEl.value = ''; alamatEl.value = '';
+        showToast(`Tersimpan lokal sebagai ${localCust.id} (isi GAS_URL untuk sync ke Sheet).`, false, 'custToast');
+      } else {
+        showToast(res.message || 'Gagal mendaftarkan pelanggan.', true, 'custToast');
+      }
+    } catch (err) {
+      showToast('Error koneksi Sheet: ' + err.message, true, 'custToast');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Simpan Pelanggan Baru';
     }
   }
 
   function switchTab(tabName) {
-    const isBuat = tabName === 'buat';
-    document.getElementById('btnTabBuat').classList.toggle('active', isBuat);
-    document.getElementById('btnTabHistory').classList.toggle('active', !isBuat);
-    document.getElementById('tabBuatBon').classList.toggle('active', isBuat);
-    document.getElementById('tabHistory').classList.toggle('active', !isBuat);
+    document.getElementById('btnTabPelanggan').classList.toggle('active', tabName === 'pelanggan');
+    document.getElementById('btnTabBuat').classList.toggle('active', tabName === 'buat');
+    document.getElementById('btnTabHistory').classList.toggle('active', tabName === 'history');
+
+    document.getElementById('tabPelanggan').classList.toggle('active', tabName === 'pelanggan');
+    document.getElementById('tabBuatBon').classList.toggle('active', tabName === 'buat');
+    document.getElementById('tabHistory').classList.toggle('active', tabName === 'history');
   }
 
   function updateHistoryBadge() {
@@ -488,11 +597,8 @@
       body: JSON.stringify(payload)
     });
     const text = await res.text();
-    try {
-      return JSON.parse(text);
-    } catch (e) {
-      throw new Error('Respons server tidak valid (cek izin deployment Anyone).');
-    }
+    try { return JSON.parse(text); }
+    catch (e) { throw new Error('Respons server tidak valid (cek izin deployment Anyone).'); }
   }
 
   function loadHistoryFromStorage() {
@@ -500,12 +606,8 @@
       const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
       historyBon = raw ? JSON.parse(raw) : [];
       if (!Array.isArray(historyBon)) historyBon = [];
-      historyBon.forEach((rec, idx) => {
-        if (!rec.id) rec.id = 'BON-' + idx + '-' + Date.now();
-      });
-    } catch (e) {
-      historyBon = [];
-    }
+      historyBon.forEach((rec, idx) => { if (!rec.id) rec.id = 'BON-' + idx + '-' + Date.now(); });
+    } catch (e) { historyBon = []; }
   }
 
   function saveHistoryToStorage() {
@@ -559,10 +661,8 @@
 
     const itemObj = { nama, qty, diskon, harga, total: Math.max(0, (qty * harga) - diskon) };
 
-    if (editIndex >= 0) {
-      itemsBon[editIndex] = itemObj;
-      batalEdit();
-    } else {
+    if (editIndex >= 0) { itemsBon[editIndex] = itemObj; batalEdit(); }
+    else {
       itemsBon.push(itemObj);
       namaEl.value = ''; qtyEl.value = ''; diskonEl.value = ''; hargaEl.value = '';
       namaEl.focus();
@@ -618,10 +718,8 @@
 
   function renderBon() {
     const tglRaw = document.getElementById('inputTanggal').value;
-    const pembayaran = document.getElementById('inputPembayaran').value;
     const namaPelanggan = document.getElementById('inputNamaPelanggan').value.trim();
 
-    document.getElementById('viewPembayaran').textContent = 'Bayar: ' + pembayaran;
     document.getElementById('viewTanggal').textContent = 'Tgl: ' + formatTanggalIndo(tglRaw);
     document.getElementById('viewNamaPelanggan').textContent = 'Pelanggan: ' + (namaPelanggan || '-');
 
@@ -661,6 +759,14 @@
     `).join('');
   }
 
+  function clearFormBonTanpaKonfirmasi() {
+    itemsBon = [];
+    batalEdit();
+    document.getElementById('inputNamaPelanggan').value = '';
+    document.getElementById('inputDiskonTotal').value = '';
+    renderBon();
+  }
+
   async function simpanKeHistory(silent = false) {
     if (itemsBon.length === 0) {
       if (!silent) alert('Tambahkan minimal satu barang sebelum menyimpan.');
@@ -668,7 +774,7 @@
     }
     const namaPelanggan = document.getElementById('inputNamaPelanggan').value.trim();
     if (!namaPelanggan) {
-      if (!silent) alert('Pilih nama pelanggan dari DATABASE_PELANGGAN terlebih dahulu.');
+      if (!silent) alert('Pilih atau ketik nama pelanggan terlebih dahulu.');
       return false;
     }
 
@@ -681,7 +787,7 @@
       savedAt: now.toTimeString().slice(0, 5),
       tanggal: document.getElementById('inputTanggal').value,
       paperSize: document.getElementById('paperSize').value,
-      pembayaran: document.getElementById('inputPembayaran').value,
+      pembayaran: '-',
       namaPelanggan,
       diskonTotal,
       subtotalBarang,
@@ -701,12 +807,17 @@
       const linkDetail = `${baseUrl}?bon=${encodeURIComponent(bonId)}`;
       const res = await postToSheet({ action: 'saveBonHistory', ...record, linkDetail });
       if (!silent) {
-        if (res.status === 'ok') showToast('Bon tersimpan di History Web & Google Sheet.');
+        if (res.status === 'ok') showToast('Bon tersimpan di History Web & Google Sheet. Form siap untuk bon baru.');
         else if (res.status === 'skip') showToast('Tersimpan di History Web (isi GAS_URL untuk sync ke Sheet).');
         else showToast('Tersimpan di Web, gagal ke Sheet: ' + res.message, true);
       }
     } catch (err) {
       if (!silent) showToast('Tersimpan di Web, gagal ke Sheet: ' + err.message, true);
+    }
+
+    // Otomatis bersihkan form untuk bon baru saat klik Simpan ke History & Sheet
+    if (!silent) {
+      clearFormBonTanpaKonfirmasi();
     }
     return true;
   }
@@ -717,7 +828,7 @@
     if (!rec) return;
 
     const sel = document.getElementById('jenis_' + recId);
-    const jenis = sel ? sel.value : 'HUTANG BARU';
+    const jenis = sel ? sel.value : 'CASH';
     const btn = event.target;
     btn.disabled = true;
     btn.textContent = 'Menyimpan...';
@@ -737,7 +848,8 @@
         rec.hutangJenis = jenis;
         saveHistoryToStorage();
         renderHistoryTable();
-        showToast(`${rec.namaPelanggan} dicatat sebagai ${jenis} | Sisa Hutang: ${formatRupiah(res.sisaHutang)}`, false, 'historyToast');
+        const extra = jenis === 'CASH' ? ' (kolom Cash)' : ` | Sisa Hutang: ${formatRupiah(res.sisaHutang)}`;
+        showToast(`${rec.namaPelanggan} dicatat sebagai ${jenis}${extra}`, false, 'historyToast');
       } else {
         showToast(res.message || 'Gagal menyimpan ke Sheet.', true, 'historyToast');
       }
@@ -754,7 +866,7 @@
     const nominal = parseAngkaKoma(document.getElementById('payNominal').value);
     const keterangan = document.getElementById('payKeterangan').value.trim() || 'Pembayaran Hutang';
 
-    if (!nama) { alert('Pilih nama pelanggan dari DATABASE_PELANGGAN.'); return; }
+    if (!nama) { alert('Ketik atau pilih nama pelanggan.'); return; }
     if (!nominal || nominal <= 0) { alert('Masukkan nominal pembayaran yang valid.'); return; }
 
     const btn = document.getElementById('btnSavePayment');
@@ -765,12 +877,12 @@
       const res = await postToSheet({ action: 'savePembayaran', tanggal, namaPelanggan: nama, nominal, keterangan });
       if (res.status === 'ok') {
         document.getElementById('payNominal').value = '';
-        showToast(`Pembayaran ${formatRupiah(nominal)} untuk ${nama} tersimpan. Sisa Hutang: ${formatRupiah(res.sisaHutang)}`, false, 'historyToast');
+        showToast(`Pembayaran ${formatRupiah(nominal)} untuk ${nama} tersimpan. Sisa Hutang: ${formatRupiah(res.sisaHutang)}`, false, 'paymentToast');
       } else {
-        showToast(res.message || 'Gagal menyimpan pembayaran.', true, 'historyToast');
+        showToast(res.message || 'Gagal menyimpan pembayaran.', true, 'paymentToast');
       }
     } catch (err) {
-      showToast('Error koneksi Sheet: ' + err.message, true, 'historyToast');
+      showToast('Error koneksi Sheet: ' + err.message, true, 'paymentToast');
     } finally {
       btn.disabled = false;
       btn.textContent = 'Simpan Pembayaran ke Sheet';
@@ -787,7 +899,7 @@
 
     const filteredList = historyBon.filter(rec => {
       if (!keyword) return true;
-      return String(rec.namaPelanggan || '').toLowerCase() === keyword;
+      return String(rec.namaPelanggan || '').toLowerCase().includes(keyword);
     });
 
     if (historyBon.length === 0) {
@@ -795,7 +907,7 @@
       return;
     }
     if (filteredList.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--muted);">Tidak ada bon untuk pelanggan tersebut.</td></tr>';
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted);">Tidak ada bon atas nama "<strong>${escapeHtml(keyword)}</strong>".</td></tr>`;
       return;
     }
 
@@ -853,8 +965,9 @@
           <td onclick="event.stopPropagation()">
             <div style="display:flex; gap:6px; align-items:center;">
               <select class="select-jenis" id="jenis_${rec.id}">
+                <option value="CASH" selected>CASH</option>
                 <option value="AWAL HUTANG">AWAL HUTANG</option>
-                <option value="HUTANG BARU" selected>HUTANG BARU</option>
+                <option value="HUTANG BARU">HUTANG BARU</option>
               </select>
               <button class="btn-sheet" onclick="catatHistoryKeHutangSheet(event, '${rec.id}')">Simpan ke Sheet</button>
             </div>
@@ -876,7 +989,6 @@
     batalEdit();
     document.getElementById('inputTanggal').value = rec.tanggal || '';
     if (rec.paperSize) { document.getElementById('paperSize').value = rec.paperSize; changePaperSize(); }
-    document.getElementById('inputPembayaran').value = rec.pembayaran || 'CASH';
     document.getElementById('inputNamaPelanggan').value = rec.namaPelanggan || '';
     document.getElementById('inputDiskonTotal').value = rec.diskonTotal > 0 ? formatNominal(rec.diskonTotal) : '';
     itemsBon = Array.isArray(rec.items) ? rec.items.map(it => ({ ...it })) : [];
@@ -906,11 +1018,7 @@
 
   function resetBon() {
     if (itemsBon.length > 0 && !confirm('Kosongkan semua item bon saat ini?')) return;
-    itemsBon = []; batalEdit();
-    document.getElementById('inputPembayaran').value = 'CASH';
-    document.getElementById('inputNamaPelanggan').value = '';
-    document.getElementById('inputDiskonTotal').value = '';
-    renderBon();
+    clearFormBonTanpaKonfirmasi();
   }
 
   function escapeHtml(text) {
