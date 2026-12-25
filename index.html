@@ -1019,9 +1019,8 @@
     }
 
     boxEl.innerHTML = matches.map(m => `
-      <div class="suggest-item" onclick="selectSuggestedItem('${escapeJsAttr(m.nama)}', ${Number(m.harga) || 0})">
+      <div class="suggest-item" onclick="selectSuggestedItem('${escapeJsAttr(m.nama)}', 0)">
         <span>${escapeHtml(m.nama)}</span>
-        <span class="suggest-price">${m.harga > 0 ? formatRupiah(m.harga) : ''}</span>
       </div>
     `).join('');
     boxEl.classList.add('active');
