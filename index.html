@@ -22,6 +22,76 @@
     body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
     .container { max-width: 1220px; margin: 0 auto; }
 
+    /* WELCOME SCREEN */
+    .welcome-screen {
+      min-height: calc(100vh - 32px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 0;
+    }
+    .welcome-card {
+      width: 100%;
+      max-width: 620px;
+      background: linear-gradient(160deg, #0f172a 0%, #1e3a8a 65%, #2563eb 100%);
+      color: #ffffff;
+      border-radius: 20px;
+      padding: 44px 36px;
+      text-align: center;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .welcome-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      color: #e2e8f0;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+    .welcome-title {
+      margin: 0 0 26px;
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      line-height: 1.25;
+    }
+    .welcome-meta {
+      background: rgba(15, 23, 42, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 14px;
+      padding: 20px 24px;
+      margin-bottom: 28px;
+      text-align: left;
+      line-height: 1.85;
+      font-size: 0.98rem;
+    }
+    .welcome-meta strong { color: #93c5fd; }
+    .btn-enter-system {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 15px 24px;
+      font-size: 1.02rem;
+      font-weight: 800;
+      background: #ffffff;
+      color: var(--primary);
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+    }
+    .btn-enter-system:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.24);
+    }
+
+    .app-shell { display: none; }
+    .app-shell.active { display: block; }
+
     .tab-nav { display: flex; gap: 10px; margin-bottom: 16px; background: var(--card); padding: 8px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05); }
     .tab-btn { flex: 1; border: none; background: transparent; color: var(--muted); font-size: 0.92rem; font-weight: 700; padding: 11px 14px; border-radius: 8px; cursor: pointer; transition: 0.15s; display: flex; align-items: center; justify-content: center; gap: 8px; }
     .tab-btn:hover { background: #f1f5f9; color: var(--text); }
@@ -134,7 +204,8 @@
 
     @media print {
       body { background: #fff; padding: 0; margin: 0; }
-      .tab-nav, #tabPelanggan, #tabHistory, .left-column, .btn, .no-print { display: none !important; }
+      .welcome-screen, .tab-nav, #tabPelanggan, #tabHistory, .left-column, .btn, .no-print { display: none !important; }
+      .app-shell { display: block !important; }
       #tabBuatBon.tab-content { display: block !important; }
       .app-wrapper { display: block; max-width: 100%; margin: 0; }
       .right-column .panel { box-shadow: none; padding: 0; margin: 0; border-radius: 0; }
@@ -148,7 +219,22 @@
 
 <datalist id="customerDatalist"></datalist>
 
-<div class="container">
+<!-- TAMPILAN SELAMAT DATANG -->
+<section class="welcome-screen" id="welcomeScreen">
+  <div class="welcome-card">
+    <div class="welcome-badge">Gading Jaya</div>
+    <h1 class="welcome-title">WELCOME TO GADING JAYA CASHIER SYSTEM</h1>
+    <div class="welcome-meta">
+      <div><strong>System Created by :</strong> John Priestley</div>
+      <div><strong>Created @</strong>December 2025</div>
+      <div><strong>More info :</strong> 081396463597</div>
+    </div>
+    <button class="btn-enter-system" onclick="enterSystem()">Masuk ke Sistem →</button>
+  </div>
+</section>
+
+<!-- APLIKASI UTAMA -->
+<div class="container app-shell" id="mainApp">
   <!-- NAVIGASI TAB -->
   <div class="tab-nav no-print" role="tablist">
     <button class="tab-btn" id="btnTabPelanggan" onclick="switchTab('pelanggan')">DAFTAR PELANGGAN BARU</button>
@@ -410,7 +496,6 @@
       <div id="historyToast" class="status-toast"></div>
     </div>
 
-    <!-- PEMISAH & PANEL INPUT PEMBAYARAN HUTANG -->
     <hr class="section-divider">
 
     <div class="payment-panel-card">
@@ -439,7 +524,6 @@
       <div id="paymentToast" class="status-toast"></div>
     </div>
 
-    <!-- PEMISAH & PANEL SUMMARY HUTANG / PIUTANG / CASH -->
     <hr class="section-divider">
 
     <div class="summary-panel-card">
@@ -514,6 +598,12 @@
     changePaperSize();
     renderBon();
   };
+
+  function enterSystem() {
+    document.getElementById('welcomeScreen').style.display = 'none';
+    document.getElementById('mainApp').classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
 
   function verifyPin(actionLabel) {
     const input = prompt(`Masukkan PIN untuk ${actionLabel}:`);
