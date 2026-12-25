@@ -18,7 +18,7 @@
       --danger: #dc2626;
     }
 
-    * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+- { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
     .container { max-width: 1320px; margin: 0 auto; }
 
@@ -356,6 +356,17 @@
     .badge-synced { display: inline-block; font-size: 0.72rem; font-weight: 700; background: #dcfce7; color: #166534; padding: 2px 7px; border-radius: 99px; margin-left: 4px; }
     .badge-status { display: inline-block; font-size: 0.74rem; font-weight: 700; background: #dbeafe; color: var(--primary); padding: 2px 8px; border-radius: 99px; }
     .badge-hutang { display: inline-block; font-size: 0.76rem; font-weight: 800; background: #fee2e2; color: var(--danger); padding: 3px 9px; border-radius: 99px; }
+    .faktur-pill {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #e0e7ff;
+      color: var(--primary);
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
 
     .hint-edit { font-size: 0.8rem; color: var(--muted); margin-top: 8px; }
     .summary-box-input { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; margin-top: 12px; font-size: 0.88rem; }
@@ -570,7 +581,12 @@
           </div>
           <div class="form-group">
             <label>Status Pelanggan</label>
-            <input type="text" id="custStatus" readonly value="NEW">
+            <select id="custStatus">
+              <option value="Tier 4" selected>Tier 4</option>
+              <option value="Tier 3">Tier 3</option>
+              <option value="Tier 2">Tier 2</option>
+              <option value="Tier 1">Tier 1</option>
+            </select>
           </div>
         </div>
 
@@ -1282,7 +1298,7 @@
         <tr>
           <td><strong>${escapeHtml(c.id || '-')}</strong></td>
           <td>${escapeHtml(c.nama)}</td>
-          <td><span class="badge-status">${escapeHtml(c.status || 'NEW')}</span></td>
+          <td><span class="badge-status">${escapeHtml(c.status || 'Tier 4')}</span></td>
           <td>${escapeHtml(c.hp || '-')}</td>
           <td>${escapeHtml(c.alamat || '-')}</td>
         </tr>
@@ -1483,9 +1499,11 @@
 
   async function simpanPelangganBaru() {
     const namaEl = document.getElementById('custNama');
+    const statusEl = document.getElementById('custStatus');
     const hpEl = document.getElementById('custHp');
     const alamatEl = document.getElementById('custAlamat');
     const nama = namaEl.value.trim();
+    const status = statusEl.value;
     const hp = hpEl.value.trim();
     const alamat = alamatEl.value.trim();
 
@@ -1496,20 +1514,20 @@
     btn.textContent = 'Menyimpan...';
 
     try {
-      const res = await postToSheet({ action: 'addCustomer', nama, status: 'NEW', hp, alamat });
+      const res = await postToSheet({ action: 'addCustomer', nama, status, hp, alamat });
       if (res.status === 'ok') {
         customersList.push(res.customer);
         localStorage.setItem(CUSTOMERS_CACHE_KEY, JSON.stringify(customersList));
         renderCustomersUI();
         if (res.nextId) document.getElementById('custId').value = res.nextId;
-        namaEl.value = ''; hpEl.value = ''; alamatEl.value = '';
+        namaEl.value = ''; statusEl.value = 'Tier 4'; hpEl.value = ''; alamatEl.value = '';
         showStatusPopup(`Pelanggan ${res.customer.nama} (${res.customer.id}) berhasil didaftarkan.`, false, 'Pelanggan Tersimpan');
       } else if (res.status === 'skip') {
-        const localCust = { id: getLocalNextCustomerId(), nama, status: 'NEW', hp, alamat };
+        const localCust = { id: getLocalNextCustomerId(), nama, status, hp, alamat };
         customersList.push(localCust);
         localStorage.setItem(CUSTOMERS_CACHE_KEY, JSON.stringify(customersList));
         renderCustomersUI();
-        namaEl.value = ''; hpEl.value = ''; alamatEl.value = '';
+        namaEl.value = ''; statusEl.value = 'Tier 4'; hpEl.value = ''; alamatEl.value = '';
         showStatusPopup(`Tersimpan lokal sebagai ${localCust.id} (isi GAS_URL untuk sync ke Sheet).`, false, 'Tersimpan Lokal');
       } else {
         showStatusPopup(res.message || 'Gagal mendaftarkan pelanggan.', true);
@@ -2029,7 +2047,7 @@
 
       return `
         <tr class="${isExpanded ? 'clickable-row history-row-expanded' : 'clickable-row'}" onclick="toggleDetailHistory('${rec.id}')">
-          <td><span style="font-size:0.72rem; margin-right:4px; color:var(--primary);">${arrow}</span>${formatTanggalIndo(rec.tanggal)} <small style="color:var(--muted);">${rec.savedAt || ''}</small></td>
+          <td><span style="font-size:0.72rem; margin-right:4px; color:var(--primary);">${arrow}</span>${formatTanggalIndo(rec.tanggal)} <small style="color:var(--muted);">${rec.savedAt || ''}</small><span class="faktur-pill">${escapeHtml(rec.id || '-')}</span></td>
           <td>${escapeHtml(rec.namaPelanggan || '-')}${rec.hutangSynced ? `<span class="badge-synced">✓ ${escapeHtml(rec.hutangJenis)}</span>` : ''}</td>
           <td><strong>${escapeHtml(formatRupiah(rec.grandTotal))}</strong></td>
           <td onclick="event.stopPropagation()">
