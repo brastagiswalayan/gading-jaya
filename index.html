@@ -18,50 +18,12 @@
       --danger: #dc2626;
     }
 
-    * {
-      box-sizing: border-box;
-      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
-    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+    .container { max-width: 1220px; margin: 0 auto; }
 
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      padding: 16px;
-    }
-
-    .container {
-      max-width: 1220px;
-      margin: 0 auto;
-    }
-
-    .tab-nav {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 16px;
-      background: var(--card);
-      padding: 8px;
-      border-radius: 12px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-    }
-
-    .tab-btn {
-      flex: 1;
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-size: 0.95rem;
-      font-weight: 700;
-      padding: 11px 16px;
-      border-radius: 8px;
-      cursor: pointer;
-      transition: 0.15s;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-    }
-
+    .tab-nav { display: flex; gap: 10px; margin-bottom: 16px; background: var(--card); padding: 8px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05); }
+    .tab-btn { flex: 1; border: none; background: transparent; color: var(--muted); font-size: 0.95rem; font-weight: 700; padding: 11px 16px; border-radius: 8px; cursor: pointer; transition: 0.15s; display: flex; align-items: center; justify-content: center; gap: 8px; }
     .tab-btn:hover { background: #f1f5f9; color: var(--text); }
     .tab-btn.active { background: var(--primary); color: #ffffff; }
     .tab-badge { background: rgba(255, 255, 255, 0.22); padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; }
@@ -76,8 +38,8 @@
     .panel-title { margin: 0 0 14px; padding-bottom: 10px; border-bottom: 2px solid var(--bg); color: var(--primary); font-size: 1.1rem; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .grid-4 { display: grid; grid-template-columns: 1fr 1.2fr 1.2fr 1.4fr; gap: 10px; align-items: end; }
-    .grid-item-row { display: grid; grid-template-columns: 1.7fr 0.7fr 0.75fr 0.95fr 1.1fr; gap: 9px; align-items: end; }
+    .grid-4 { display: grid; grid-template-columns: 1fr 1.3fr 1.2fr 1.3fr; gap: 10px; align-items: end; }
+    .grid-item-row { display: grid; grid-template-columns: 1.9fr 0.8fr 1fr 1.15fr; gap: 9px; align-items: end; }
     @media (max-width: 720px) { .grid-2, .grid-4, .grid-item-row { grid-template-columns: 1fr; } }
 
     .form-group { margin-bottom: 12px; }
@@ -86,7 +48,7 @@
     input:focus, select:focus { outline: none; border-color: var(--primary-light); }
 
     .search-bar { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
-    .search-bar input { flex: 1; padding: 9px 12px; font-size: 0.9rem; }
+    .search-bar select { flex: 1; padding: 9px 12px; font-size: 0.9rem; }
     .btn-clear-search { background: #e2e8f0; color: var(--text); padding: 9px 14px; border-radius: 7px; font-size: 0.84rem; font-weight: 700; border: none; cursor: pointer; white-space: nowrap; }
     .btn-row-actions { display: flex; gap: 8px; margin-top: 10px; }
     .btn-main-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
@@ -105,7 +67,7 @@
     .btn-sheet:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-clear-all { background: #fee2e2; color: var(--danger); padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; border: none; cursor: pointer; }
 
-    .select-jenis { padding: 5px 7px; font-size: 0.8rem; width: auto; min-width: 125px; border-radius: 5px; font-weight: 600; }
+    .select-jenis { padding: 5px 7px; font-size: 0.8rem; width: auto; min-width: 130px; border-radius: 5px; font-weight: 600; }
     .badge-synced { display: inline-block; font-size: 0.72rem; font-weight: 700; background: #dcfce7; color: #166534; padding: 2px 7px; border-radius: 99px; margin-left: 4px; }
 
     .hint-edit { font-size: 0.8rem; color: var(--muted); margin-top: 8px; }
@@ -153,10 +115,7 @@
     .bon-table td { padding: 5px 2px; border-bottom: 1px dotted #94a3b8; vertical-align: top; font-size: 0.87em; }
     .bon-table th.r, .bon-table td.r { text-align: right; }
     .bon-table th.c, .bon-table td.c { text-align: center; }
-    .total-box { border-top: 1px dashed #000; border-bottom: 1px dashed #000; padding: 6px 0; margin: 8px 0 14px; display: flex; justify-content: space-between; font-weight: 800; font-size: 1.05em; }
-    .receipt-footer { margin-top: 12px; display: flex; justify-content: flex-end; }
-    .sign-box { width: 55%; text-align: center; font-size: 0.92em; }
-    .sign-line { margin-top: 44px; border-top: 1px solid #000; padding-top: 3px; min-height: 16px; }
+    .total-box { border-top: 1px dashed #000; border-bottom: 1px dashed #000; padding: 6px 0; margin: 8px 0 6px; display: flex; justify-content: space-between; font-weight: 800; font-size: 1.05em; }
 
     @media print {
       body { background: #fff; padding: 0; margin: 0; }
@@ -212,8 +171,10 @@
               </select>
             </div>
             <div class="form-group">
-              <label>Nama Pelanggan</label>
-              <input type="text" id="inputNamaPelanggan" placeholder="Contoh: Rizky Tokanto" oninput="renderBon()">
+              <label>Nama Pelanggan (Database Sheet)</label>
+              <select id="inputNamaPelanggan" onchange="renderBon()">
+                <option value="">-- Memuat database pelanggan... --</option>
+              </select>
             </div>
           </div>
 
@@ -227,10 +188,6 @@
             <div class="form-group" style="margin-bottom:0;">
               <label>Quantity</label>
               <input type="number" id="itemQty" placeholder="1" min="0.01" step="any" onkeydown="if(event.key==='Enter') simpanItem()">
-            </div>
-            <div class="form-group" style="margin-bottom:0;">
-              <label>Per</label>
-              <input type="text" id="itemPer" placeholder="Kg / Dus / Pcs" onkeydown="if(event.key==='Enter') simpanItem()">
             </div>
             <div class="form-group" style="margin-bottom:0;">
               <label>Diskon Item (Rp)</label>
@@ -247,14 +204,13 @@
             <button class="btn btn-cancel-edit" id="btnCancelEdit" onclick="batalEdit()">Batal Edit</button>
           </div>
 
-          <div class="hint-edit">Klik baris barang di bawah jika ingin mengedit nama, qty, per, diskon item, atau harganya.</div>
+          <div class="hint-edit">Klik baris barang di bawah jika ingin mengedit nama, qty, diskon item, atau harganya.</div>
 
           <table class="item-list-table">
             <thead>
               <tr>
                 <th>Nama Barang</th>
                 <th class="num-right">Qty</th>
-                <th class="num-center">Per</th>
                 <th class="num-right">Diskon</th>
                 <th class="num-right">Harga</th>
                 <th class="num-right">Total</th>
@@ -262,7 +218,7 @@
               </tr>
             </thead>
             <tbody id="daftarInputBody">
-              <tr><td colspan="7" style="text-align:center; color:var(--muted);">Belum ada barang ditambahkan.</td></tr>
+              <tr><td colspan="6" style="text-align:center; color:var(--muted);">Belum ada barang ditambahkan.</td></tr>
             </tbody>
           </table>
 
@@ -324,26 +280,18 @@
                   <tr>
                     <th>Nama Barang</th>
                     <th class="c">Qty</th>
-                    <th class="c">Per</th>
                     <th class="r">Harga Satuan</th>
                     <th class="r">Total Harga</th>
                   </tr>
                 </thead>
                 <tbody id="viewItemsBody">
-                  <tr><td colspan="5" style="text-align:center; padding:10px 0;">- Kosong -</td></tr>
+                  <tr><td colspan="4" style="text-align:center; padding:10px 0;">- Kosong -</td></tr>
                 </tbody>
               </table>
 
               <div class="total-box">
                 <span>TOTAL</span>
                 <span id="viewGrandTotal">Rp 0</span>
-              </div>
-
-              <div class="receipt-footer">
-                <div class="sign-box">
-                  <div>Diterima Oleh,</div>
-                  <div class="sign-line">&nbsp;</div>
-                </div>
               </div>
             </div>
           </div>
@@ -361,12 +309,14 @@
       </div>
 
       <div class="search-bar">
-        <input type="text" id="searchPelanggan" placeholder="Cari nama pelanggan..." oninput="onSearchHistory()">
+        <select id="searchPelanggan" onchange="onSearchHistory()">
+          <option value="">Semua Pelanggan (Database Sheet)</option>
+        </select>
         <button class="btn-clear-search" onclick="resetSearchHistory()">Reset</button>
       </div>
 
       <div class="hint-edit" style="margin-top:0; margin-bottom:10px;">
-        Klik baris untuk melihat rincian barang. Pilih jenis transaksi (<strong>CASH / AWAL HUTANG / HUTANG BARU</strong>) lalu klik <strong>Simpan ke Sheet</strong> untuk mencatat ke tab <code>HITUNGAN_HUTANG_PIUTANG</code>.
+        Klik baris untuk melihat rincian barang. Pilih jenis hutang (<strong>AWAL HUTANG / HUTANG BARU</strong>) lalu klik <strong>Simpan ke Sheet</strong> untuk mencatat ke tab <code>HITUNGAN_HUTANG_PIUTANG</code>.
       </div>
 
       <div style="overflow-x:auto;">
@@ -397,8 +347,10 @@
             <input type="date" id="payTanggal">
           </div>
           <div class="form-group" style="margin-bottom:0;">
-            <label>Nama Pelanggan</label>
-            <input type="text" id="payNamaPelanggan" placeholder="Contoh: Rizky Tokanto">
+            <label>Nama Pelanggan (Database Sheet)</label>
+            <select id="payNamaPelanggan">
+              <option value="">-- Memuat database pelanggan... --</option>
+            </select>
           </div>
           <div class="form-group" style="margin-bottom:0;">
             <label>Nominal Pembayaran (Rp)</label>
@@ -418,14 +370,15 @@
 </div>
 
 <script>
-  // TEMPEL URL WEB APP GOOGLE APPS SCRIPT ANDA DI SINI:
   const GAS_URL = 'https://script.google.com/macros/s/AKfycbw9SNGj7I5tJfD-5re2UoN1dJlN2ZOvNg8y4-vim78AIE8ldtY9mNwOJUhnOVBPJ4E0Nw/exec';
-
   const HISTORY_STORAGE_KEY = 'gading_jaya_bon_history_v1';
+  const CUSTOMERS_CACHE_KEY = 'gading_jaya_customers_cache_v1';
+
   let itemsBon = [];
   let editIndex = -1;
   let historyBon = [];
   let expandedHistoryId = null;
+  let customersList = [];
 
   window.onload = function() {
     const today = new Date();
@@ -436,11 +389,72 @@
     document.getElementById('inputTanggal').value = iso;
     document.getElementById('payTanggal').value = iso;
 
+    loadCustomersCache();
+    renderCustomerDropdowns();
+    fetchCustomersFromSheet();
+
     loadHistoryFromStorage();
     updateHistoryBadge();
     renderHistoryTable();
+    changePaperSize();
     renderBon();
   };
+
+  function loadCustomersCache() {
+    try {
+      const raw = localStorage.getItem(CUSTOMERS_CACHE_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      customersList = Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      customersList = [];
+    }
+  }
+
+  function renderCustomerDropdowns() {
+    const inputSel = document.getElementById('inputNamaPelanggan');
+    const paySel = document.getElementById('payNamaPelanggan');
+    const searchSel = document.getElementById('searchPelanggan');
+
+    const prevInput = inputSel.value;
+    const prevPay = paySel.value;
+    const prevSearch = searchSel.value;
+
+    if (customersList.length === 0) {
+      inputSel.innerHTML = '<option value="">-- Belum ada data di DATABASE_PELANGGAN --</option>';
+      paySel.innerHTML = '<option value="">-- Belum ada data di DATABASE_PELANGGAN --</option>';
+    } else {
+      const opts = '<option value="">-- Pilih Pelanggan --</option>' + customersList.map(c =>
+        `<option value="${escapeHtml(c.nama)}">${escapeHtml(c.nama)}${c.status ? ' (' + escapeHtml(c.status) + ')' : ''}</option>`
+      ).join('');
+      inputSel.innerHTML = opts;
+      paySel.innerHTML = opts;
+    }
+
+    searchSel.innerHTML = '<option value="">Semua Pelanggan (Database Sheet)</option>' + customersList.map(c =>
+      `<option value="${escapeHtml(c.nama.toLowerCase())}">${escapeHtml(c.nama)}</option>`
+    ).join('');
+
+    if (prevInput) inputSel.value = prevInput;
+    if (prevPay) paySel.value = prevPay;
+    if (prevSearch) searchSel.value = prevSearch;
+  }
+
+  async function fetchCustomersFromSheet() {
+    if (!GAS_URL || GAS_URL.includes('PASTE_URL')) return;
+    try {
+      const url = GAS_URL + (GAS_URL.includes('?') ? '&' : '?') + 'action=getCustomers&t=' + Date.now();
+      const res = await fetch(url);
+      const data = await res.json();
+      if (data.status === 'ok' && Array.isArray(data.customers)) {
+        customersList = data.customers;
+        localStorage.setItem(CUSTOMERS_CACHE_KEY, JSON.stringify(customersList));
+        renderCustomerDropdowns();
+        renderBon();
+      }
+    } catch (e) {
+      // Tetap gunakan cache lokal jika offline
+    }
+  }
 
   function switchTab(tabName) {
     const isBuat = tabName === 'buat';
@@ -530,13 +544,11 @@
   function simpanItem() {
     const namaEl = document.getElementById('itemNama');
     const qtyEl = document.getElementById('itemQty');
-    const perEl = document.getElementById('itemPer');
     const diskonEl = document.getElementById('itemDiskon');
     const hargaEl = document.getElementById('itemHarga');
 
     const nama = namaEl.value.trim();
     const qty = parseFloat(qtyEl.value);
-    const per = perEl.value.trim();
     const diskon = parseAngkaKoma(diskonEl.value);
     const hargaRaw = hargaEl.value.trim();
     const harga = parseAngkaKoma(hargaRaw);
@@ -545,14 +557,14 @@
     if (isNaN(qty) || qty <= 0) { alert('Masukkan quantity yang valid.'); qtyEl.focus(); return; }
     if (hargaRaw === '' || isNaN(harga) || harga < 0) { alert('Masukkan harga satuan yang valid.'); hargaEl.focus(); return; }
 
-    const itemObj = { nama, qty, per, diskon, harga, total: Math.max(0, (qty * harga) - diskon) };
+    const itemObj = { nama, qty, diskon, harga, total: Math.max(0, (qty * harga) - diskon) };
 
     if (editIndex >= 0) {
       itemsBon[editIndex] = itemObj;
       batalEdit();
     } else {
       itemsBon.push(itemObj);
-      namaEl.value = ''; qtyEl.value = ''; perEl.value = ''; diskonEl.value = ''; hargaEl.value = '';
+      namaEl.value = ''; qtyEl.value = ''; diskonEl.value = ''; hargaEl.value = '';
       namaEl.focus();
     }
     renderBon();
@@ -564,7 +576,6 @@
     editIndex = index;
     document.getElementById('itemNama').value = item.nama;
     document.getElementById('itemQty').value = item.qty;
-    document.getElementById('itemPer').value = item.per || '';
     document.getElementById('itemDiskon').value = item.diskon > 0 ? formatNominal(item.diskon) : '';
     document.getElementById('itemHarga').value = formatNominal(item.harga);
 
@@ -580,7 +591,6 @@
     editIndex = -1;
     document.getElementById('itemNama').value = '';
     document.getElementById('itemQty').value = '';
-    document.getElementById('itemPer').value = '';
     document.getElementById('itemDiskon').value = '';
     document.getElementById('itemHarga').value = '';
 
@@ -625,8 +635,8 @@
     document.getElementById('viewGrandTotal').textContent = formatRupiah(grandTotal);
 
     if (itemsBon.length === 0) {
-      inputBody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--muted);">Belum ada barang ditambahkan.</td></tr>';
-      viewBody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:10px 0;">- Kosong -</td></tr>';
+      inputBody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--muted);">Belum ada barang ditambahkan.</td></tr>';
+      viewBody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:10px 0;">- Kosong -</td></tr>';
       return;
     }
 
@@ -634,7 +644,6 @@
       <tr class="${idx === editIndex ? 'clickable-row active-edit-row' : 'clickable-row'}" onclick="mulaiEditItem(${idx})">
         <td>${escapeHtml(it.nama)}</td>
         <td class="num-right">${it.qty}</td>
-        <td class="num-center">${escapeHtml(it.per || '-')}</td>
         <td class="num-right">${formatRupiah(it.diskon)}</td>
         <td class="num-right">${formatRupiah(it.harga)}</td>
         <td class="num-right">${formatRupiah(it.total)}</td>
@@ -646,7 +655,6 @@
       <tr>
         <td>${escapeHtml(it.nama)}</td>
         <td class="c">${it.qty}</td>
-        <td class="c">${escapeHtml(it.per || '-')}</td>
         <td class="r">${formatRupiah(it.harga)}</td>
         <td class="r">${formatRupiah(it.total)}</td>
       </tr>
@@ -656,6 +664,11 @@
   async function simpanKeHistory(silent = false) {
     if (itemsBon.length === 0) {
       if (!silent) alert('Tambahkan minimal satu barang sebelum menyimpan.');
+      return false;
+    }
+    const namaPelanggan = document.getElementById('inputNamaPelanggan').value.trim();
+    if (!namaPelanggan) {
+      if (!silent) alert('Pilih nama pelanggan dari DATABASE_PELANGGAN terlebih dahulu.');
       return false;
     }
 
@@ -669,7 +682,7 @@
       tanggal: document.getElementById('inputTanggal').value,
       paperSize: document.getElementById('paperSize').value,
       pembayaran: document.getElementById('inputPembayaran').value,
-      namaPelanggan: document.getElementById('inputNamaPelanggan').value.trim(),
+      namaPelanggan,
       diskonTotal,
       subtotalBarang,
       grandTotal,
@@ -683,15 +696,10 @@
     saveHistoryToStorage();
     renderHistoryTable();
 
-    // Kirim juga ke tab BON_HISTORY di Google Sheet
     try {
       const baseUrl = window.location.href.split('?')[0].split('#')[0];
       const linkDetail = `${baseUrl}?bon=${encodeURIComponent(bonId)}`;
-      const res = await postToSheet({
-        action: 'saveBonHistory',
-        ...record,
-        linkDetail
-      });
+      const res = await postToSheet({ action: 'saveBonHistory', ...record, linkDetail });
       if (!silent) {
         if (res.status === 'ok') showToast('Bon tersimpan di History Web & Google Sheet.');
         else if (res.status === 'skip') showToast('Tersimpan di History Web (isi GAS_URL untuk sync ke Sheet).');
@@ -709,7 +717,7 @@
     if (!rec) return;
 
     const sel = document.getElementById('jenis_' + recId);
-    const jenis = sel ? sel.value : 'CASH';
+    const jenis = sel ? sel.value : 'HUTANG BARU';
     const btn = event.target;
     btn.disabled = true;
     btn.textContent = 'Menyimpan...';
@@ -717,9 +725,9 @@
     try {
       const res = await postToSheet({
         action: 'saveHutangPiutang',
-        jenis: jenis,
+        jenis,
         tanggal: rec.tanggal,
-        namaPelanggan: rec.namaPelanggan || '-',
+        namaPelanggan: rec.namaPelanggan,
         nominal: rec.grandTotal,
         idBon: rec.id
       });
@@ -729,8 +737,7 @@
         rec.hutangJenis = jenis;
         saveHistoryToStorage();
         renderHistoryTable();
-        const infoSisa = jenis === 'CASH' ? '' : ` | Sisa Hutang: ${formatRupiah(res.sisaHutang)}`;
-        showToast(`${rec.namaPelanggan || 'Pelanggan'} dicatat sebagai ${jenis}${infoSisa}`, false, 'historyToast');
+        showToast(`${rec.namaPelanggan} dicatat sebagai ${jenis} | Sisa Hutang: ${formatRupiah(res.sisaHutang)}`, false, 'historyToast');
       } else {
         showToast(res.message || 'Gagal menyimpan ke Sheet.', true, 'historyToast');
       }
@@ -747,7 +754,7 @@
     const nominal = parseAngkaKoma(document.getElementById('payNominal').value);
     const keterangan = document.getElementById('payKeterangan').value.trim() || 'Pembayaran Hutang';
 
-    if (!nama) { alert('Masukkan nama pelanggan.'); return; }
+    if (!nama) { alert('Pilih nama pelanggan dari DATABASE_PELANGGAN.'); return; }
     if (!nominal || nominal <= 0) { alert('Masukkan nominal pembayaran yang valid.'); return; }
 
     const btn = document.getElementById('btnSavePayment');
@@ -755,13 +762,7 @@
     btn.textContent = 'Menyimpan...';
 
     try {
-      const res = await postToSheet({
-        action: 'savePembayaran',
-        tanggal,
-        namaPelanggan: nama,
-        nominal,
-        keterangan
-      });
+      const res = await postToSheet({ action: 'savePembayaran', tanggal, namaPelanggan: nama, nominal, keterangan });
       if (res.status === 'ok') {
         document.getElementById('payNominal').value = '';
         showToast(`Pembayaran ${formatRupiah(nominal)} untuk ${nama} tersimpan. Sisa Hutang: ${formatRupiah(res.sisaHutang)}`, false, 'historyToast');
@@ -786,7 +787,7 @@
 
     const filteredList = historyBon.filter(rec => {
       if (!keyword) return true;
-      return String(rec.namaPelanggan || '').toLowerCase().includes(keyword);
+      return String(rec.namaPelanggan || '').toLowerCase() === keyword;
     });
 
     if (historyBon.length === 0) {
@@ -794,7 +795,7 @@
       return;
     }
     if (filteredList.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted);">Tidak ada bon atas nama "<strong>${escapeHtml(keyword)}</strong>".</td></tr>`;
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--muted);">Tidak ada bon untuk pelanggan tersebut.</td></tr>';
       return;
     }
 
@@ -802,7 +803,6 @@
       const isExpanded = (expandedHistoryId === rec.id);
       const arrow = isExpanded ? '▼' : '▶';
       const itemsList = Array.isArray(rec.items) ? rec.items : [];
-      const defaultJenis = rec.pembayaran === 'HUTANG' ? 'HUTANG BARU' : 'CASH';
 
       let detailRowHtml = '';
       if (isExpanded) {
@@ -810,7 +810,6 @@
           <tr>
             <td>${i + 1}. ${escapeHtml(it.nama)}</td>
             <td class="num-right">${it.qty}</td>
-            <td class="num-center">${escapeHtml(it.per || '-')}</td>
             <td class="num-right">${it.diskon > 0 ? formatRupiah(it.diskon) : '-'}</td>
             <td class="num-right">${formatRupiah(it.harga)}</td>
             <td class="num-right"><strong>${formatRupiah(it.total)}</strong></td>
@@ -830,7 +829,6 @@
                     <tr>
                       <th>Nama Barang</th>
                       <th class="num-right">Qty</th>
-                      <th class="num-center">Per</th>
                       <th class="num-right">Diskon</th>
                       <th class="num-right">Harga Satuan</th>
                       <th class="num-right">Total</th>
@@ -855,9 +853,8 @@
           <td onclick="event.stopPropagation()">
             <div style="display:flex; gap:6px; align-items:center;">
               <select class="select-jenis" id="jenis_${rec.id}">
-                <option value="CASH" ${defaultJenis === 'CASH' ? 'selected' : ''}>CASH</option>
                 <option value="AWAL HUTANG">AWAL HUTANG</option>
-                <option value="HUTANG BARU" ${defaultJenis === 'HUTANG BARU' ? 'selected' : ''}>HUTANG BARU</option>
+                <option value="HUTANG BARU" selected>HUTANG BARU</option>
               </select>
               <button class="btn-sheet" onclick="catatHistoryKeHutangSheet(event, '${rec.id}')">Simpan ke Sheet</button>
             </div>
