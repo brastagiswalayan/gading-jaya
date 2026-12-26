@@ -18,7 +18,7 @@
       --danger: #dc2626;
     }
 
-* { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
     .container { max-width: 1320px; margin: 0 auto; }
 
@@ -274,8 +274,8 @@
     .grid-4 { display: grid; grid-template-columns: 1fr 1.3fr 1.2fr 1.3fr; gap: 10px; align-items: end; }
     .grid-5 { display: grid; grid-template-columns: 0.9fr 0.9fr 1.3fr 1.1fr 1.2fr; gap: 10px; align-items: end; }
     .grid-item-row { display: grid; grid-template-columns: 1.9fr 0.8fr 1fr 1.15fr; gap: 9px; align-items: end; }
-    .filter-row { display: grid; grid-template-columns: 1.5fr 1fr 1fr auto; gap: 8px; align-items: end; margin-bottom: 10px;
-    .filter-row > div { min-width: 0; }}
+    .filter-row { display: grid; grid-template-columns: 1.5fr 1fr 1fr auto auto; gap: 10px; align-items: end; margin-bottom: 10px; }
+    .filter-row > div { min-width: 0; }
     .hutang-search-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; margin-bottom: 12px; }
     .summary-filter-row { display: grid; grid-template-columns: 1fr 1fr auto auto; gap: 8px; align-items: end; margin-bottom: 16px; }
     .summary-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
@@ -905,12 +905,13 @@
             </div>
             <div>
               <label>Dari Tanggal</label>
-              <input type="date" id="filterTglDari" onchange="renderHistoryTable()">
+              <input type="date" id="filterTglDari" onchange="disableAllTimeAndRender()">
             </div>
             <div>
               <label>Sampai Tanggal</label>
-              <input type="date" id="filterTglSampai" onchange="renderHistoryTable()">
+              <input type="date" id="filterTglSampai" onchange="disableAllTimeAndRender()">
             </div>
+            <button class="btn-refresh-sheet" id="btnFilterAllTime" onclick="toggleAllTimeHistory()" style="background:#1e3a8a; color:#fff;">All Time: ON</button>
             <button class="btn-clear-search" onclick="resetFilterHistory()">Reset</button>
           </div>
 
@@ -1150,6 +1151,7 @@
   let editIndex = -1;
   let historyBon = [];
   let expandedHistoryId = null;
+  let historyAllTime = true;
   let expandedHutangCustomer = null;
   let customersList = [];
   let hutangRows = [];
@@ -1183,6 +1185,7 @@
     updateHistoryBadge();
     updateFakturDatalist();
     renderHistoryTable();
+    updateAllTimeButtonUI();
     renderRuteList();
     renderDaftarHutang();
     renderBon();
@@ -2492,7 +2495,12 @@
     if (!rec) return;
 
     const sel = document.getElementById('jenis_' + recId);
-    const jenis = sel ? sel.value : 'CASH';
+    const jenis = sel ? sel.value : '';
+    if (!jenis) {
+      showStatusPopup('Pilih pencatatan terlebih dahulu (CASH, AWAL HUTANG, atau HUTANG BARU).', true, 'Peringatan');
+      return;
+    }
+
     const btn = event.target;
     btn.disabled = true;
     btn.textContent = 'Menyimpan...';
@@ -2558,10 +2566,38 @@
     }
   }
 
+  function toggleAllTimeHistory() {
+    historyAllTime = !historyAllTime;
+    updateAllTimeButtonUI();
+    renderHistoryTable();
+  }
+
+  function disableAllTimeAndRender() {
+    historyAllTime = false;
+    updateAllTimeButtonUI();
+    renderHistoryTable();
+  }
+
+  function updateAllTimeButtonUI() {
+    const btn = document.getElementById('btnFilterAllTime');
+    if (!btn) return;
+    if (historyAllTime) {
+      btn.textContent = 'All Time: ON';
+      btn.style.background = '#1e3a8a';
+      btn.style.color = '#ffffff';
+    } else {
+      btn.textContent = 'All Time';
+      btn.style.background = '#dbeafe';
+      btn.style.color = '#1e3a8a';
+    }
+  }
+
   function resetFilterHistory() {
     document.getElementById('searchPelanggan').value = '';
     document.getElementById('filterTglDari').value = '';
     document.getElementById('filterTglSampai').value = '';
+    historyAllTime = true;
+    updateAllTimeButtonUI();
     renderHistoryTable();
   }
 
@@ -2578,8 +2614,10 @@
 
     const filteredList = historyBon.filter(rec => {
       if (keyword && !String(rec.namaPelanggan || '').toLowerCase().includes(keyword)) return false;
-      if (dari && (rec.tanggal || '') < dari) return false;
-      if (sampai && (rec.tanggal || '') > sampai) return false;
+      if (!historyAllTime) {
+        if (dari && (rec.tanggal || '') < dari) return false;
+        if (sampai && (rec.tanggal || '') > sampai) return false;
+      }
       return true;
     });
 
@@ -2596,7 +2634,7 @@
       const isExpanded = (expandedHistoryId === rec.id);
       const arrow = isExpanded ? '▼' : '▶';
       const itemsList = Array.isArray(rec.items) ? rec.items : [];
-      const selectedJenis = String(rec.hutangJenis || 'CASH').toUpperCase();
+      const selectedJenis = String(rec.hutangJenis || '').toUpperCase();
 
       let detailRowHtml = '';
       if (isExpanded) {
@@ -2649,6 +2687,7 @@
           <td onclick="event.stopPropagation()">
             <div style="display:flex; gap:6px; align-items:center;">
               <select class="select-jenis" id="jenis_${rec.id}">
+                <option value="" ${selectedJenis === '' ? 'selected' : ''}>----</option>
                 <option value="CASH" ${selectedJenis === 'CASH' ? 'selected' : ''}>CASH</option>
                 <option value="AWAL HUTANG" ${selectedJenis === 'AWAL HUTANG' ? 'selected' : ''}>AWAL HUTANG</option>
                 <option value="HUTANG BARU" ${selectedJenis === 'HUTANG BARU' ? 'selected' : ''}>HUTANG BARU</option>
