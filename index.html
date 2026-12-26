@@ -26,22 +26,22 @@
     .welcome-screen {
       min-height: calc(100vh - 32px);
       display: flex;
-      align-items: flex-end;
+      align-items: flex-end; /* menaruh welcome box di bagian bawah */
       justify-content: center;
-      padding: 20px 16px 36px;
-      background: linear-gradient(rgba(15, 23, 42, 0.08), rgba(15, 23, 42, 0.35)),
-                  url('boss.jpeg') center 5% / cover no-repeat;
+      padding: 20px 16px 24px;
+      background: linear-gradient(rgba(15, 23, 42, 0.05), rgba(15, 23, 42, 0.35)),
+                  url('boss.jpeg') center 20% / cover no-repeat;
       border-radius: 20px;
     }
     .welcome-card {
       width: 100%;
       max-width: 620px;
-      background: linear-gradient(160deg, rgba(15, 23, 42, 0.24) 0%, rgba(30, 58, 138, 0.22) 65%, rgba(37, 99, 235, 0.20) 100%);
-      backdrop-filter: blur(1px);
-      -webkit-backdrop-filter: blur(1px);
+      background: linear-gradient(160deg, rgba(15, 23, 42, 0.45) 0%, rgba(30, 58, 138, 0.42) 65%, rgba(37, 99, 235, 0.38) 100%);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
       color: #ffffff;
       border-radius: 20px;
-      padding: 28px 32px;
+      padding: 22px 28px; /* dibuat lebih ringkas agar tidak terlalu tinggi menutup wajah */
       text-align: center;
       box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
       border: 1px solid rgba(255, 255, 255, 0.35);
@@ -58,13 +58,13 @@
       font-weight: 700;
       letter-spacing: 1.4px;
       text-transform: uppercase;
-      padding: 6px 14px;
+      padding: 5px 14px;
       border-radius: 999px;
-      margin-bottom: 18px;
+      margin-bottom: 12px;
     }
     .welcome-title {
-      margin: 0 0 26px;
-      font-size: 2rem;
+      margin: 0 0 18px;
+      font-size: 1.85rem;
       font-weight: 800;
       letter-spacing: 0.8px;
       line-height: 1.25;
