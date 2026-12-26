@@ -272,13 +272,14 @@
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .grid-3 { display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: 12px; }
     .grid-4 { display: grid; grid-template-columns: 1fr 1.3fr 1.2fr 1.3fr; gap: 10px; align-items: end; }
+    .grid-5 { display: grid; grid-template-columns: 0.9fr 0.9fr 1.3fr 1.1fr 1.2fr; gap: 10px; align-items: end; }
     .grid-item-row { display: grid; grid-template-columns: 1.9fr 0.8fr 1fr 1.15fr; gap: 9px; align-items: end; }
     .filter-row { display: grid; grid-template-columns: 1.5fr 1fr 1fr auto; gap: 8px; align-items: end; margin-bottom: 10px; }
     .hutang-search-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; margin-bottom: 12px; }
     .summary-filter-row { display: grid; grid-template-columns: 1fr 1fr auto auto; gap: 8px; align-items: end; margin-bottom: 16px; }
     .summary-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
     @media (max-width: 820px) {
-      .grid-2, .grid-3, .grid-4, .grid-item-row, .filter-row, .hutang-search-row, .summary-filter-row { grid-template-columns: 1fr; }
+      .grid-2, .grid-3, .grid-4, .grid-5, .grid-item-row, .filter-row, .hutang-search-row, .summary-filter-row { grid-template-columns: 1fr; }
       .summary-cards { grid-template-columns: 1fr 1fr; }
     }
     @media (max-width: 480px) { .summary-cards { grid-template-columns: 1fr; } }
@@ -348,6 +349,7 @@
     .btn-reset { background: #e2e8f0; color: var(--text); width: 100%; margin-top: 8px; }
     .btn-del { background: #fee2e2; color: var(--danger); padding: 5px 9px; border-radius: 5px; font-size: 0.78rem; font-weight: 700; border: none; cursor: pointer; }
     .btn-load { background: #dbeafe; color: var(--primary); padding: 5px 9px; border-radius: 5px; font-size: 0.78rem; font-weight: 700; border: none; cursor: pointer; margin-right: 4px; }
+    .btn-pay-rute { background: #16a34a; color: #ffffff; padding: 5px 12px; border-radius: 5px; font-size: 0.78rem; font-weight: 700; border: none; cursor: pointer; white-space: nowrap; }
     .btn-sheet { background: #dcfce7; color: #166534; padding: 5px 10px; border-radius: 5px; font-size: 0.78rem; font-weight: 700; border: 1px solid #86efac; cursor: pointer; white-space: nowrap; }
     .btn-sheet:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-clear-all { background: #fee2e2; color: var(--danger); padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; border: none; cursor: pointer; }
@@ -388,6 +390,46 @@
     .history-sub-table th { background: #f1f5f9; color: var(--text); padding: 6px; font-size: 0.78rem; }
     .history-sub-table td { padding: 6px; border-bottom: 1px dotted #e2e8f0; }
     .history-detail-footer { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed #cbd5e1; font-size: 0.82rem; color: var(--muted); }
+
+    /* RUTE KIRIMAN CARDS */
+    .rute-card {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .rute-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed #cbd5e1;
+      margin-bottom: 10px;
+    }
+    .rute-card-title { font-size: 1rem; font-weight: 800; color: var(--primary); }
+    .rute-check-list {
+      max-height: 300px;
+      overflow-y: auto;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #ffffff;
+    }
+    .rute-check-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-bottom: 1px solid #e2e8f0;
+      cursor: pointer;
+    }
+    .rute-check-item:last-child { border-bottom: none; }
+    .rute-check-item:hover { background: #eff6ff; }
+    .rute-check-item input[type="checkbox"] { width: auto; transform: scale(1.15); cursor: pointer; }
 
     .num-right { text-align: right !important; }
 
@@ -517,7 +559,7 @@
     @media print {
       @page { size: A4 portrait; margin: 10mm; }
       body { background: #fff; padding: 0; margin: 0; }
-      .welcome-screen, .app-shell, #statusModal, #pinModal, .modal-header, .modal-actions.no-print { display: none !important; }
+      .welcome-screen, .app-shell, #statusModal, #pinModal, #ruteModal, .modal-header, .modal-actions.no-print { display: none !important; }
       #previewModal {
         position: static !important;
         display: block !important;
@@ -554,6 +596,7 @@
 <body>
 
 <datalist id="customerDatalist"></datalist>
+<datalist id="fakturDatalist"></datalist>
 
 <!-- TAMPILAN SELAMAT DATANG -->
 <section class="welcome-screen" id="welcomeScreen">
@@ -584,6 +627,10 @@
     <button class="tab-btn" id="btnTabHistory" onclick="switchTab('history')">
       <span>History Pembuatan Bon</span>
       <span class="tab-badge" id="historyCountBadge">0</span>
+    </button>
+    <button class="tab-btn" id="btnTabRute" onclick="switchTab('rute')">
+      <span>Rute Kiriman</span>
+      <span class="tab-badge" id="ruteCountBadge">0</span>
     </button>
     <button class="tab-btn" id="btnTabDaftarHutang" onclick="switchTab('hutang')">
       <span>Daftar hutang</span>
@@ -677,6 +724,7 @@
         <div class="form-group">
           <label>Nama Pelanggan (Ketik untuk mencari dari Database Sheet)</label>
           <input type="text" id="inputNamaPelanggan" list="customerDatalist" placeholder="Ketik nama pelanggan..." oninput="renderBon()">
+          <div id="inputHpPelangganView" style="font-size:0.82rem; font-weight:700; color:var(--primary); margin-top:4px;">No. HP: -</div>
         </div>
 
         <hr style="border:0; border-top:1px solid var(--bg); margin:14px 0;">
@@ -814,10 +862,14 @@
       <div class="sub-tab-content" id="subTabPembayaran">
         <div class="panel">
           <h2 class="panel-title">Input Pembayaran Hutang</h2>
-          <div class="grid-4">
+          <div class="grid-5">
             <div class="form-group" style="margin-bottom:0;">
               <label>Tanggal Bayar</label>
               <input type="date" id="payTanggal">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label>No. Faktur (Opsional)</label>
+              <input type="text" id="payNoFaktur" list="fakturDatalist" placeholder="Contoh: GJ-0006" oninput="autoFillNamaDariFaktur()">
             </div>
             <div class="form-group" style="margin-bottom:0;">
               <label>Nama Pelanggan (Ketik / Pilih)</label>
@@ -877,7 +929,24 @@
       </div>
     </div>
 
-    <!-- TAB 4: DAFTAR HUTANG -->
+    <!-- TAB 4: RUTE KIRIMAN -->
+    <div class="tab-content" id="tabRute">
+      <div class="panel">
+        <div class="panel-title">
+          <span>Rute Kiriman</span>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <input type="date" id="ruteFilterTanggal" style="width:auto;" onchange="renderRuteList()">
+            <button class="btn-clear-search" onclick="resetFilterRuteTanggal()">Semua Tgl</button>
+            <button class="btn btn-save-history" style="width:auto; padding:9px 18px; font-size:0.86rem;" onclick="openTambahRuteModal()">+ Tambah Rute</button>
+          </div>
+        </div>
+        <div id="ruteListContainer">
+          <div style="text-align:center; color:var(--muted); padding:20px 0;">Belum ada rute kiriman tersimpan.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: DAFTAR HUTANG -->
     <div class="tab-content" id="tabDaftarHutang">
       <div class="panel">
         <div class="panel-title">
@@ -913,6 +982,34 @@
       </div>
     </div>
   </main>
+</div>
+
+<!-- MODAL TAMBAH / EDIT RUTE KIRIMAN -->
+<div class="modal-overlay" id="ruteModal" onclick="if(event.target===this) closeRuteModal()">
+  <div class="modal-card wide">
+    <div class="modal-header">
+      <h3 class="modal-title" id="ruteModalTitle">Tambah Rute Kiriman</h3>
+      <button class="modal-close" onclick="closeRuteModal()">Tutup ✕</button>
+    </div>
+    <div class="grid-2">
+      <div class="form-group">
+        <label>Nama Rute *</label>
+        <input type="text" id="ruteNamaInput" placeholder="Contoh: Rute Flamboyan Pagi">
+      </div>
+      <div class="form-group">
+        <label>Tanggal Rute</label>
+        <input type="date" id="ruteTanggalInput">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Pilih Riwayat Bon (Centang checkbox)</label>
+      <div class="rute-check-list" id="ruteBonChecklist"></div>
+    </div>
+    <div class="modal-actions" style="justify-content:flex-end;">
+      <button class="btn btn-save-history" style="width:auto; padding:10px 24px;" id="btnSaveRute" onclick="simpanRuteKiriman()">Simpan Rute</button>
+      <button class="btn-clear-search" onclick="closeRuteModal()">Batal</button>
+    </div>
+  </div>
 </div>
 
 <!-- MODAL PRATINJAU BON -->
@@ -965,6 +1062,7 @@
   const HISTORY_STORAGE_KEY = 'gading_jaya_bon_history_v1';
   const CUSTOMERS_CACHE_KEY = 'gading_jaya_customers_cache_v1';
   const ITEMS_CACHE_KEY = 'gading_jaya_items_catalog_v1';
+  const RUTE_STORAGE_KEY = 'gading_jaya_rute_kiriman_v1';
 
   let itemsBon = [];
   let editIndex = -1;
@@ -974,6 +1072,8 @@
   let customersList = [];
   let hutangRows = [];
   let itemCatalog = []; // [{ nama, harga }]
+  let ruteList = [];
+  let editingRuteId = null;
   let pendingPinCallback = null;
 
   let suggestIndex = -1;
@@ -989,15 +1089,19 @@
     const iso = `${y}-${m}-${d}`;
     document.getElementById('inputTanggal').value = iso;
     document.getElementById('payTanggal').value = iso;
+    document.getElementById('ruteTanggalInput').value = iso;
 
     loadCustomersCache();
     loadItemCatalogCache();
     loadHistoryFromStorage();
+    loadRuteFromStorage();
     harvestCatalogFromHistory();
 
     renderCustomersUI();
     updateHistoryBadge();
+    updateFakturDatalist();
     renderHistoryTable();
+    renderRuteList();
     renderDaftarHutang();
     renderBon();
 
@@ -1011,6 +1115,53 @@
       }
     });
   };
+
+  function getCustomerPhone(nama) {
+    const key = String(nama || '').trim().toLowerCase();
+    if (!key) return '';
+    const found = customersList.find(c => String(c.nama || '').trim().toLowerCase() === key);
+    return found ? String(found.hp || '').trim() : '';
+  }
+
+  function updateFakturDatalist() {
+    const dl = document.getElementById('fakturDatalist');
+    if (!dl) return;
+    const seen = new Set();
+    const opts = [];
+
+    hutangRows.forEach(r => {
+      const f = String(r.sumberBon || '').trim();
+      const n = String(r.namaPelanggan || '').trim();
+      if (f && f !== 'PEMBAYARAN' && !seen.has(f)) {
+        seen.add(f);
+        opts.push(`<option value="${escapeHtml(f)}">${escapeHtml(n)}</option>`);
+      }
+    });
+    historyBon.forEach(rec => {
+      const f = String(rec.id || '').trim();
+      const n = String(rec.namaPelanggan || '').trim();
+      if (f && !seen.has(f)) {
+        seen.add(f);
+        opts.push(`<option value="${escapeHtml(f)}">${escapeHtml(n)}</option>`);
+      }
+    });
+    dl.innerHTML = opts.join('');
+  }
+
+  function autoFillNamaDariFaktur() {
+    const f = document.getElementById('payNoFaktur').value.trim().toLowerCase();
+    if (!f) return;
+
+    const fromHutang = hutangRows.find(r => String(r.sumberBon || '').trim().toLowerCase() === f);
+    if (fromHutang && fromHutang.namaPelanggan) {
+      document.getElementById('payNamaPelanggan').value = fromHutang.namaPelanggan;
+      return;
+    }
+    const fromHistory = historyBon.find(rec => String(rec.id || '').trim().toLowerCase() === f);
+    if (fromHistory && fromHistory.namaPelanggan) {
+      document.getElementById('payNamaPelanggan').value = fromHistory.namaPelanggan;
+    }
+  }
 
   function getNextFakturNoLocal() {
     let maxNum = 0;
@@ -1045,7 +1196,8 @@
       fetchCustomersFromSheet(),
       fetchBonHistoryFromSheet(),
       fetchHutangDataFromSheet(false),
-      fetchItemCatalogFromSheet()
+      fetchItemCatalogFromSheet(),
+      fetchRuteFromSheet()
     ]);
 
     const bonResult = results[1];
@@ -1066,7 +1218,7 @@
     }
 
     if (showNotice) {
-      showStatusPopup('Data History Bon, Hutang, Pelanggan, dan Barang berhasil disinkronkan dari Google Sheet.', false, 'Sinkronisasi Berhasil');
+      showStatusPopup('Data History Bon, Rute Kiriman, Hutang, Pelanggan, dan Barang berhasil disinkronkan dari Google Sheet.', false, 'Sinkronisasi Berhasil');
     }
   }
 
@@ -1097,6 +1249,7 @@
       customersList = data.customers;
       localStorage.setItem(CUSTOMERS_CACHE_KEY, JSON.stringify(customersList));
       renderCustomersUI();
+      renderBon();
       if (data.nextId) document.getElementById('custId').value = data.nextId;
     }
   }
@@ -1221,6 +1374,226 @@
         data.items.forEach(it => registerItemCatalog(it.nama, it.harga));
       }
     } catch (e) {}
+  }
+
+  /* RUTE KIRIMAN (SINKRON LINTAS KOMPUTER) */
+  function loadRuteFromStorage() {
+    try {
+      const raw = localStorage.getItem(RUTE_STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      ruteList = Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      ruteList = [];
+    }
+  }
+
+  function saveRuteToStorage() {
+    localStorage.setItem(RUTE_STORAGE_KEY, JSON.stringify(ruteList));
+    const badge = document.getElementById('ruteCountBadge');
+    if (badge) badge.textContent = ruteList.length;
+  }
+
+  async function fetchRuteFromSheet() {
+    if (!GAS_URL || GAS_URL.includes('PASTE_URL')) return;
+    const url = GAS_URL + (GAS_URL.includes('?') ? '&' : '?') + 'action=getRuteKiriman&t=' + Date.now();
+    const res = await fetch(url);
+    const data = await res.json();
+    if (data.status === 'ok' && Array.isArray(data.routes)) {
+      ruteList = data.routes;
+      saveRuteToStorage();
+      renderRuteList();
+    }
+  }
+
+  function resetFilterRuteTanggal() {
+    document.getElementById('ruteFilterTanggal').value = '';
+    renderRuteList();
+  }
+
+  function openTambahRuteModal(editId = null) {
+    editingRuteId = editId;
+    const titleEl = document.getElementById('ruteModalTitle');
+    const namaEl = document.getElementById('ruteNamaInput');
+    const tglEl = document.getElementById('ruteTanggalInput');
+    const listEl = document.getElementById('ruteBonChecklist');
+
+    let selectedIds = new Set();
+    if (editId) {
+      const existing = ruteList.find(r => r.id === editId);
+      if (existing) {
+        titleEl.textContent = 'Edit Rute Kiriman';
+        namaEl.value = existing.namaRute || '';
+        tglEl.value = existing.tanggal || '';
+        (Array.isArray(existing.bonIds) ? existing.bonIds : []).forEach(id => selectedIds.add(String(id)));
+      }
+    } else {
+      titleEl.textContent = 'Tambah Rute Kiriman';
+      namaEl.value = '';
+      tglEl.value = document.getElementById('ruteFilterTanggal').value || document.getElementById('inputTanggal').value;
+    }
+
+    if (historyBon.length === 0) {
+      listEl.innerHTML = '<div style="padding:16px; text-align:center; color:var(--muted);">Belum ada riwayat bon untuk dipilih.</div>';
+    } else {
+      listEl.innerHTML = historyBon.map(rec => {
+        const checked = selectedIds.has(String(rec.id)) ? 'checked' : '';
+        return `
+          <label class="rute-check-item" style="margin:0; font-weight:400; color:var(--text);">
+            <span style="display:flex; align-items:center; gap:10px;">
+              <input type="checkbox" class="rute-bon-cb" value="${escapeHtml(rec.id)}" ${checked}>
+              <span>
+                <strong>${escapeHtml(rec.namaPelanggan || '-')}</strong>
+                <span class="faktur-pill">${escapeHtml(rec.id)}</span>
+                <small style="color:var(--muted); margin-left:6px;">${formatTanggalIndo(rec.tanggal)}</small>
+              </span>
+            </span>
+            <strong>${formatRupiah(rec.grandTotal)}</strong>
+          </label>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('ruteModal').classList.add('active');
+    setTimeout(() => namaEl.focus(), 50);
+  }
+
+  function closeRuteModal() {
+    editingRuteId = null;
+    document.getElementById('ruteModal').classList.remove('active');
+  }
+
+  async function simpanRuteKiriman() {
+    const namaRute = document.getElementById('ruteNamaInput').value.trim();
+    const tanggal = document.getElementById('ruteTanggalInput').value;
+    const bonIds = Array.from(document.querySelectorAll('.rute-bon-cb:checked')).map(cb => cb.value);
+
+    if (!namaRute) {
+      showStatusPopup('Nama rute wajib diisi.', true, 'Peringatan');
+      document.getElementById('ruteNamaInput').focus();
+      return;
+    }
+    if (bonIds.length === 0) {
+      showStatusPopup('Pilih minimal 1 bon untuk dimasukkan ke rute.', true, 'Peringatan');
+      return;
+    }
+
+    const id = editingRuteId || ('RUTE-' + Date.now());
+    const btn = document.getElementById('btnSaveRute');
+    btn.disabled = true;
+    btn.textContent = 'Menyimpan...';
+
+    try {
+      const res = await postToSheet({ action: 'saveRuteKiriman', id, tanggal, namaRute, bonIds });
+      const savedRoute = (res && res.route) ? res.route : { id, tanggal, namaRute, bonIds, updatedAt: '' };
+      const idx = ruteList.findIndex(r => r.id === id);
+      if (idx >= 0) ruteList[idx] = savedRoute;
+      else ruteList.unshift(savedRoute);
+
+      saveRuteToStorage();
+      renderRuteList();
+      closeRuteModal();
+
+      if (res.status === 'ok') {
+        showStatusPopup(`Rute "${namaRute}" berhasil disimpan & tersinkron ke semua PC.`, false, 'Rute Tersimpan');
+      } else if (res.status === 'skip') {
+        showStatusPopup(`Rute "${namaRute}" tersimpan lokal.`, false, 'Rute Tersimpan');
+      } else {
+        showStatusPopup('Tersimpan lokal, namun gagal ke Sheet: ' + res.message, true);
+      }
+    } catch (err) {
+      showStatusPopup('Error menyimpan rute: ' + err.message, true);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Simpan Rute';
+    }
+  }
+
+  function hapusRuteKiriman(ruteId) {
+    openPinModal('Masukkan PIN untuk menghapus rute ini', async () => {
+      ruteList = ruteList.filter(r => r.id !== ruteId);
+      saveRuteToStorage();
+      renderRuteList();
+      try { await postToSheet({ action: 'deleteRuteKiriman', id: ruteId }); } catch (e) {}
+    });
+  }
+
+  function bayarDariRute(noFaktur, namaPelanggan) {
+    switchTab('history');
+    switchHistorySubTab('pembayaran');
+    document.getElementById('payNoFaktur').value = noFaktur || '';
+    document.getElementById('payNamaPelanggan').value = namaPelanggan || '';
+    document.getElementById('payNominal').focus();
+  }
+
+  function renderRuteList() {
+    const container = document.getElementById('ruteListContainer');
+    const badge = document.getElementById('ruteCountBadge');
+    if (badge) badge.textContent = ruteList.length;
+    if (!container) return;
+
+    const filterTgl = document.getElementById('ruteFilterTanggal')?.value || '';
+    const filtered = ruteList.filter(r => !filterTgl || r.tanggal === filterTgl);
+
+    if (filtered.length === 0) {
+      container.innerHTML = `<div style="text-align:center; color:var(--muted); padding:20px 0;">${filterTgl ? 'Tidak ada rute pada tanggal yang dipilih.' : 'Belum ada rute kiriman tersimpan.'}</div>`;
+      return;
+    }
+
+    container.innerHTML = filtered.map(rute => {
+      const bonIds = Array.isArray(rute.bonIds) ? rute.bonIds : [];
+      const rowsHtml = bonIds.map(bonId => {
+        const rec = historyBon.find(h => String(h.id) === String(bonId));
+        if (!rec) {
+          return `
+            <tr>
+              <td><span class="faktur-pill">${escapeHtml(bonId)}</span></td>
+              <td style="color:var(--muted);">(Bon tidak ditemukan)</td>
+              <td class="num-right">-</td>
+              <td class="num-right"></td>
+            </tr>
+          `;
+        }
+        return `
+          <tr>
+            <td><span class="faktur-pill">${escapeHtml(rec.id)}</span></td>
+            <td><strong>${escapeHtml(rec.namaPelanggan || '-')}</strong></td>
+            <td class="num-right"><strong>${formatRupiah(rec.grandTotal)}</strong></td>
+            <td class="num-right">
+              <button class="btn-pay-rute" onclick="bayarDariRute('${escapeJsAttr(rec.id)}', '${escapeJsAttr(rec.namaPelanggan || '')}')">Bayar</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      return `
+        <div class="rute-card">
+          <div class="rute-card-header">
+            <div>
+              <span class="rute-card-title">${escapeHtml(rute.namaRute)}</span>
+              <span class="badge-status" style="margin-left:8px;">${formatTanggalIndo(rute.tanggal)}</span>
+              <span style="font-size:0.8rem; color:var(--muted); margin-left:6px;">(${bonIds.length} bon)</span>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button class="btn-load" onclick="openTambahRuteModal('${escapeJsAttr(rute.id)}')">Edit Rute</button>
+              <button class="btn-del" onclick="hapusRuteKiriman('${escapeJsAttr(rute.id)}')">Hapus</button>
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="history-table" style="margin-top:0;">
+              <thead>
+                <tr>
+                  <th>No. Faktur</th>
+                  <th>Pelanggan</th>
+                  <th class="num-right">Total</th>
+                  <th class="num-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }).join('');
   }
 
   /* MODAL POP-UP BERHASIL / ERROR */
@@ -1368,7 +1741,9 @@
 
     saveHistoryToStorage();
     harvestCatalogFromHistory();
+    updateFakturDatalist();
     renderHistoryTable();
+    renderRuteList();
   }
 
   async function fetchHutangDataFromSheet(showNotice = false) {
@@ -1382,6 +1757,7 @@
       const data = await res.json();
       if (data.status === 'ok' && Array.isArray(data.rows)) {
         hutangRows = data.rows;
+        updateFakturDatalist();
         renderSummaryHutang();
         renderDaftarHutang();
         if (showNotice) showStatusPopup('Data berhasil diperbarui dari Google Sheet.', false, 'Berhasil');
@@ -1572,16 +1948,21 @@
     document.getElementById('btnTabPelanggan').classList.toggle('active', tabName === 'pelanggan');
     document.getElementById('btnTabBuat').classList.toggle('active', tabName === 'buat');
     document.getElementById('btnTabHistory').classList.toggle('active', tabName === 'history');
+    document.getElementById('btnTabRute').classList.toggle('active', tabName === 'rute');
     document.getElementById('btnTabDaftarHutang').classList.toggle('active', tabName === 'hutang');
 
     document.getElementById('tabPelanggan').classList.toggle('active', tabName === 'pelanggan');
     document.getElementById('tabBuatBon').classList.toggle('active', tabName === 'buat');
     document.getElementById('tabHistory').classList.toggle('active', tabName === 'history');
+    document.getElementById('tabRute').classList.toggle('active', tabName === 'rute');
     document.getElementById('tabDaftarHutang').classList.toggle('active', tabName === 'hutang');
 
     if (tabName === 'history') {
       fetchBonHistoryFromSheet().catch(() => {});
       fetchHutangDataFromSheet(false);
+    } else if (tabName === 'rute') {
+      fetchBonHistoryFromSheet().catch(() => {});
+      fetchRuteFromSheet().catch(() => {});
     } else if (tabName === 'hutang') {
       fetchHutangDataFromSheet(false);
     } else if (tabName === 'buat') {
@@ -1677,6 +2058,7 @@
 
     const tglRaw = document.getElementById('inputTanggal').value;
     const namaPelanggan = document.getElementById('inputNamaPelanggan').value.trim() || '-';
+    const hpPelanggan = getCustomerPhone(namaPelanggan);
     const size = document.getElementById('paperSize').value;
     const fakturNo = currentLoadedFakturId || getNextFakturNoLocal();
     const { grandTotal } = hitungRingkasan();
@@ -1724,6 +2106,7 @@
               <span>Pelanggan: ${escapeHtml(namaPelanggan)}</span>
               ${totalPages > 1 ? `<span>Hal ${pIdx + 1} / ${totalPages}</span>` : ''}
             </div>
+            ${hpPelanggan ? `<div class="meta-row"><span>No. HP: ${escapeHtml(hpPelanggan)}</span></div>` : ''}
           </div>
           <table class="bon-table">
             <thead>
@@ -1827,6 +2210,11 @@
     const inputBody = document.getElementById('daftarInputBody');
     const { subtotalBarang, diskonTotal, grandTotal } = hitungRingkasan();
 
+    const namaPel = document.getElementById('inputNamaPelanggan').value.trim();
+    const hpPel = getCustomerPhone(namaPel);
+    const hpView = document.getElementById('inputHpPelangganView');
+    if (hpView) hpView.textContent = 'No. HP: ' + (hpPel || '-');
+
     document.getElementById('inputSubtotalView').textContent = formatRupiah(subtotalBarang);
     document.getElementById('inputDiskonTotalView').textContent = formatRupiah(diskonTotal);
     document.getElementById('inputGrandTotalView').textContent = formatRupiah(grandTotal);
@@ -1898,7 +2286,9 @@
     currentLoadedFakturId = '';
     expandedHistoryId = record.id;
     saveHistoryToStorage();
+    updateFakturDatalist();
     renderHistoryTable();
+    renderRuteList();
 
     try {
       const res = await postToSheet({ action: 'saveBonHistory', ...record });
@@ -1963,6 +2353,7 @@
 
   async function simpanPembayaranKeSheet() {
     const tanggal = document.getElementById('payTanggal').value;
+    const noFaktur = document.getElementById('payNoFaktur').value.trim();
     const nama = document.getElementById('payNamaPelanggan').value.trim();
     const nominal = parseAngkaKoma(document.getElementById('payNominal').value);
     const keterangan = document.getElementById('payKeterangan').value.trim() || 'Pembayaran Hutang';
@@ -1975,9 +2366,10 @@
     btn.textContent = 'Menyimpan...';
 
     try {
-      const res = await postToSheet({ action: 'savePembayaran', tanggal, namaPelanggan: nama, nominal, keterangan });
+      const res = await postToSheet({ action: 'savePembayaran', tanggal, noFaktur, namaPelanggan: nama, nominal, keterangan });
       if (res.status === 'ok') {
         document.getElementById('payNominal').value = '';
+        document.getElementById('payNoFaktur').value = '';
         fetchHutangDataFromSheet(false);
         showStatusPopup(`Pembayaran ${formatRupiah(nominal)} untuk ${nama} berhasil tersimpan. Sisa Hutang: ${formatRupiah(res.sisaHutang)}`, false, 'Pembayaran Tersimpan');
       } else {
@@ -2029,6 +2421,7 @@
       const isExpanded = (expandedHistoryId === rec.id);
       const arrow = isExpanded ? '▼' : '▶';
       const itemsList = Array.isArray(rec.items) ? rec.items : [];
+      const selectedJenis = String(rec.hutangJenis || 'CASH').toUpperCase();
 
       let detailRowHtml = '';
       if (isExpanded) {
@@ -2081,9 +2474,9 @@
           <td onclick="event.stopPropagation()">
             <div style="display:flex; gap:6px; align-items:center;">
               <select class="select-jenis" id="jenis_${rec.id}">
-                <option value="CASH" selected>CASH</option>
-                <option value="AWAL HUTANG">AWAL HUTANG</option>
-                <option value="HUTANG BARU">HUTANG BARU</option>
+                <option value="CASH" ${selectedJenis === 'CASH' ? 'selected' : ''}>CASH</option>
+                <option value="AWAL HUTANG" ${selectedJenis === 'AWAL HUTANG' ? 'selected' : ''}>AWAL HUTANG</option>
+                <option value="HUTANG BARU" ${selectedJenis === 'HUTANG BARU' ? 'selected' : ''}>HUTANG BARU</option>
               </select>
               <button class="btn-sheet" onclick="catatHistoryKeHutangSheet(event, '${rec.id}')">Simpan ke Sheet</button>
             </div>
@@ -2119,7 +2512,9 @@
       if (expandedHistoryId === recId) expandedHistoryId = null;
       historyBon = historyBon.filter(r => r.id !== recId);
       saveHistoryToStorage();
+      updateFakturDatalist();
       renderHistoryTable();
+      renderRuteList();
       try { await postToSheet({ action: 'deleteBonHistory', id: recId }); } catch (e) {}
     });
   }
@@ -2130,7 +2525,9 @@
       historyBon = [];
       expandedHistoryId = null;
       saveHistoryToStorage();
+      updateFakturDatalist();
       renderHistoryTable();
+      renderRuteList();
       try { await postToSheet({ action: 'deleteAllBonHistory' }); } catch (e) {}
     });
   }
