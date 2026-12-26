@@ -586,6 +586,47 @@
     .receipt-page:last-child { margin-bottom: 0; }
     .receipt-page.paper-58 { width: 58mm; padding: 8px 7px; font-family: 'Courier New', Courier, monospace; font-size: 10px; }
     .receipt-page.paper-80 { width: 80mm; padding: 12px 14px; font-family: 'Courier New', Courier, monospace; font-size: 11.5px; }
+    .receipt-page:last-child { margin-bottom: 0; }
+    .receipt-page.paper-58 { width: 58mm; padding: 8px 7px; font-family: 'Courier New', Courier, monospace; font-size: 10px; }
+    .receipt-page.paper-80 { width: 80mm; padding: 12px 14px; font-family: 'Courier New', Courier, monospace; font-size: 11.5px; }
+
+    .receipt-page.paper-80 .bon-table {
+      table-layout: fixed;
+      width: 100%;
+    }
+    .receipt-page.paper-80 .bon-table th,
+    .receipt-page.paper-80 .bon-table td {
+      font-size: 9.5px;
+      padding: 4px 2px;
+      line-height: 1.25;
+    }
+    .receipt-page.paper-80 .bon-table th:nth-child(1),
+    .receipt-page.paper-80 .bon-table td:nth-child(1) {
+      width: 44%;
+      padding-right: 4px;
+    }
+    .receipt-page.paper-80 .bon-table th:nth-child(2),
+    .receipt-page.paper-80 .bon-table td:nth-child(2) {
+      width: 11%;
+      padding-left: 1px;
+      padding-right: 2px;
+    }
+    .receipt-page.paper-80 .bon-table th:nth-child(3),
+    .receipt-page.paper-80 .bon-table td:nth-child(3) {
+      width: 22%;
+      padding-left: 2px;
+      padding-right: 3px;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    .receipt-page.paper-80 .bon-table th:nth-child(4),
+    .receipt-page.paper-80 .bon-table td:nth-child(4) {
+      width: 23%;
+      padding-left: 3px;
+      padding-right: 1px;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
     .receipt-header { text-align: center; border-bottom: 1px dashed #000; padding-bottom: 8px; margin-bottom: 8px; }
     .receipt-header .store-name { font-size: 1.25em; font-weight: 800; letter-spacing: 0.5px; margin: 0; }
     .receipt-header .store-sub { font-size: 0.9em; font-weight: 700; margin: 2px 0; }
@@ -662,7 +703,26 @@
         break-after: auto;
       }
       .receipt-page.hide-on-print { display: none !important; }
-
+        
+        body.print-80mm {
+        margin: 0;
+        padding: 0;
+      }
+      body.print-80mm #previewModal {
+        position: static !important;
+        display: block !important;
+        background: #fff !important;
+        padding: 0 !important;
+      }
+      body.print-80mm .receipt-page.paper-80 {
+        width: 100% !important;
+        max-width: 80mm !important;
+        margin: 0 !important;
+        padding: 4mm 3mm !important;
+        box-shadow: none !important;
+        font-family: 'Courier New', Courier, monospace !important;
+        font-size: 10.5px !important;
+      }
       body.printing-rute #previewModal { display: none !important; }
       body.printing-rute #rutePrintArea {
         display: block !important;
@@ -2224,6 +2284,8 @@
   }
 
   function changePaperSize() {
+    const is80 = document.getElementById('paperSize').value === '80mm';
+    document.body.classList.toggle('print-80mm', is80);
     renderReceiptPages();
   }
 
@@ -2263,18 +2325,30 @@
     }
 
     const totalPages = chunks.length;
+    const isThermal80 = size === '80mm';
+    const fmt80 = (n) => formatNominal(n);
     container.innerHTML = chunks.map((chunk, pIdx) => {
       const isLast = pIdx === totalPages - 1;
-      const rowsHtml = chunk.length === 0
-        ? '<tr><td colspan="4" style="text-align:center; padding:10px 0;">- Kosong -</td></tr>'
-        : chunk.map((it, idx) => `
-            <tr>
-              <td>${(pIdx * ITEMS_PER_PAGE) + idx + 1}. ${escapeHtml(it.nama)}</td>
-              <td class="c">${it.qty}</td>
-              <td class="r">${formatRupiah(it.harga)}</td>
-              <td class="r">${formatRupiah(it.total)}</td>
-            </tr>
-          `).join('');
+     const rowsHtml = chunk.length === 0
+      ? '<tr><td colspan="4" style="text-align:center; padding:10px 0;">- Kosong -</td></tr>'
+      : chunk.map((it, idx) => isThermal80 ? `
+          <tr>
+            <td colspan="4" style="border-bottom:none; padding-bottom:1px;">
+              ${(pIdx * ITEMS_PER_PAGE) + idx + 1}. ${escapeHtml(it.nama)}
+            </td>
+          </tr>
+          <tr>
+            <td colspan="2" style="padding-top:0; color:#334155;">${it.qty} x ${fmt80(it.harga)}</td>
+            <td colspan="2" class="r" style="padding-top:0;"><strong>${fmt80(it.total)}</strong></td>
+          </tr>
+        ` : `
+          <tr>
+            <td>${(pIdx * ITEMS_PER_PAGE) + idx + 1}. ${escapeHtml(it.nama)}</td>
+            <td class="c">${it.qty}</td>
+            <td class="r">${formatRupiah(it.harga)}</td>
+            <td class="r">${formatRupiah(it.total)}</td>
+          </tr>
+        `).join('');
 
       return `
         <div class="receipt-page ${paperClass}">
