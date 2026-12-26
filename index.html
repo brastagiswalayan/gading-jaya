@@ -1192,7 +1192,7 @@
         </div>
 
         <div class="hint-edit" style="margin-top:0; margin-bottom:12px;">
-          <strong>Lunas</strong> jika sudah ada inputan pembayaran di Sheet. <strong>Belum Lunas</strong> jika status masih belum bayar atau belum ada inputan pembayaran.
+          <strong>Lunas</strong> jika pembayaran sudah menutup total bon. <strong>Cicil</strong> jika sudah ada pembayaran sebagian beserta sisa hutangnya. <strong>Belum Lunas</strong> jika belum ada pembayaran.
         </div>
 
         <div style="overflow-x:auto;">
@@ -1203,13 +1203,14 @@
                 <th>Tanggal</th>
                 <th>Pelanggan</th>
                 <th class="num-right">Total Bon</th>
-                <th>Status</th>
+                <th class="num-right">Dibayar</th>
+                <th>Status &amp; Sisa</th>
                 <th>Metode Pembayaran</th>
                 <th class="num-right">Aksi</th>
               </tr>
             </thead>
             <tbody id="catatanBonBody">
-              <tr><td colspan="7" style="text-align:center; color:var(--muted);">Belum ada catatan bon.</td></tr>
+              <tr><td colspan="8" style="text-align:center; color:var(--muted);">Belum ada catatan bon.</td></tr>
             </tbody>
           </table>
         </div>
@@ -1235,8 +1236,12 @@
         <input type="date" id="ruteTanggalInput">
       </div>
     </div>
+    <!-- [REVISI] Search nama pelanggan + batas maks 10 tampil -->
     <div class="form-group">
-      <label>Pilih Riwayat Bon (Centang checkbox)</label>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap;">
+        <label style="margin:0;">Pilih Riwayat Bon (Centang checkbox — maks. 10 tampil)</label>
+        <input type="text" id="ruteBonSearchInput" placeholder="Cari nama pelanggan..." oninput="renderRuteBonChecklist()" style="width:240px; padding:6px 10px; font-size:0.85rem;">
+      </div>
       <div class="rute-check-list" id="ruteBonChecklist"></div>
     </div>
     <div class="modal-actions" style="justify-content:flex-end;">
@@ -1301,6 +1306,7 @@
   const ITEMS_CACHE_KEY = 'gading_jaya_items_catalog_v1';
   const RUTE_STORAGE_KEY = 'gading_jaya_rute_kiriman_v1';
   const RUTE_UNPAID_KEY = 'gading_jaya_rute_unpaid_v1'; // [REVISI]
+  const RUTE_DELIVERY_KEY = 'gading_jaya_rute_delivery_status_v1'; // [REVISI]
 
   let itemsBon = [];
   let editIndex = -1;
@@ -1316,6 +1322,9 @@
   let pendingPinCallback = null;
   let collapsedRuteIds = new Set(); // [REVISI] untuk hide/show rincian rute
   let unpaidOverrideMap = {}; // [REVISI] menandai faktur sebagai Belum Bayar secara manual
+  let deliveryStatusMap = {}; // [REVISI] { 'gj-0026': 'Done' | 'Not Done' }
+  let unlockedPaymentEditSet = new Set(); // [REVISI] faktur yang di-unlock dengan PIN 8120
+  let selectedRuteBonIds = new Set(); // [REVISI] mempertahankan centang saat search modal rute
 
   let suggestIndex = -1;
   let currentMatches = [];
@@ -1337,6 +1346,7 @@
     loadHistoryFromStorage();
     loadRuteFromStorage();
     loadUnpaidMap();
+    loadDeliveryStatusMap(); // [REVISI]
     harvestCatalogFromHistory();
 
     renderCustomersUI();
@@ -1375,6 +1385,44 @@
     localStorage.setItem(RUTE_UNPAID_KEY, JSON.stringify(unpaidOverrideMap));
   }
 
+  /* [REVISI] Helper status pengiriman Done / Not Done & unlock edit dengan PIN 8120 */
+  function loadDeliveryStatusMap() {
+    try {
+      const raw = localStorage.getItem(RUTE_DELIVERY_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      deliveryStatusMap = (parsed && typeof parsed === 'object') ? parsed : {};
+    } catch (e) {
+      deliveryStatusMap = {};
+    }
+  }
+
+  function saveDeliveryStatusMap() {
+    localStorage.setItem(RUTE_DELIVERY_KEY, JSON.stringify(deliveryStatusMap));
+  }
+
+  function getDeliveryStatus(bonId) {
+    const key = String(bonId || '').trim().toLowerCase();
+    return deliveryStatusMap[key] === 'Done' ? 'Done' : 'Not Done';
+  }
+
+  function toggleDeliveryStatus(bonId) {
+    const key = String(bonId || '').trim().toLowerCase();
+    if (!key) return;
+    deliveryStatusMap[key] = (getDeliveryStatus(bonId) === 'Done') ? 'Not Done' : 'Done';
+    saveDeliveryStatusMap();
+    renderRuteList();
+  }
+
+  function unlockRutePaymentEdit(bonId) {
+    openPinModal('Masukkan PIN 8120 untuk mengubah status pembayaran bon ini', () => {
+      const key = String(bonId || '').trim().toLowerCase();
+      unlockedPaymentEditSet.add(key);
+      delete unpaidOverrideMap[key];
+      saveUnpaidMap();
+      renderRuteList();
+    });
+  }
+
   function getPaymentInfoByFaktur(bonId) {
     const target = String(bonId || '').trim().toLowerCase();
     if (!target) return { status: 'belum', metode: '', label: 'Belum Bayar' };
@@ -1395,6 +1443,36 @@
     }
 
     return { status: 'belum', metode: '', label: 'Belum Bayar' };
+  }
+
+  /* [REVISI] Ringkasan pembayaran per no. faktur (totalBayar, sisaHutang, lunas / cicil / belum) */
+  function getPaymentSummaryByFaktur(bonId, totalBon) {
+    const target = String(bonId || '').trim().toLowerCase();
+    const total = Number(totalBon) || 0;
+    if (!target) {
+      return { totalBayar: 0, sisaHutang: total, status: 'belum', metode: '-' };
+    }
+
+    const matches = hutangRows.filter(r =>
+      String(r.sumberBon || '').trim().toLowerCase() === target &&
+      (Number(r.pembayaran) || 0) > 0
+    );
+
+    const totalBayar = matches.reduce((sum, r) => sum + (Number(r.pembayaran) || 0), 0);
+    const latestMetode = matches.length > 0
+      ? (String(matches[matches.length - 1].metodePembayaran || 'Cash').trim() || 'Cash')
+      : '-';
+
+    if (unpaidOverrideMap[target] || totalBayar <= 0) {
+      return { totalBayar: 0, sisaHutang: total, status: 'belum', metode: '-' };
+    }
+
+    const sisaHutang = Math.max(0, total - totalBayar);
+    if (sisaHutang <= 0) {
+      return { totalBayar, sisaHutang: 0, status: 'lunas', metode: latestMetode };
+    }
+
+    return { totalBayar, sisaHutang, status: 'cicil', metode: latestMetode };
   }
 
   function tandaiBelumBayar(bonId) {
@@ -1725,16 +1803,18 @@
     const titleEl = document.getElementById('ruteModalTitle');
     const namaEl = document.getElementById('ruteNamaInput');
     const tglEl = document.getElementById('ruteTanggalInput');
-    const listEl = document.getElementById('ruteBonChecklist');
+    const searchEl = document.getElementById('ruteBonSearchInput'); // [REVISI]
 
-    let selectedIds = new Set();
+    selectedRuteBonIds = new Set(); // [REVISI]
+    if (searchEl) searchEl.value = '';
+
     if (editId) {
       const existing = ruteList.find(r => r.id === editId);
       if (existing) {
         titleEl.textContent = 'Edit Rute Kiriman';
         namaEl.value = existing.namaRute || '';
         tglEl.value = existing.tanggal || '';
-        (Array.isArray(existing.bonIds) ? existing.bonIds : []).forEach(id => selectedIds.add(String(id)));
+        (Array.isArray(existing.bonIds) ? existing.bonIds : []).forEach(id => selectedRuteBonIds.add(String(id)));
       }
     } else {
       titleEl.textContent = 'Tambah Rute Kiriman';
@@ -1742,29 +1822,63 @@
       tglEl.value = document.getElementById('ruteFilterTanggal').value || document.getElementById('inputTanggal').value;
     }
 
-    if (historyBon.length === 0) {
-      listEl.innerHTML = '<div style="padding:16px; text-align:center; color:var(--muted);">Belum ada riwayat bon untuk dipilih.</div>';
-    } else {
-      listEl.innerHTML = historyBon.map(rec => {
-        const checked = selectedIds.has(String(rec.id)) ? 'checked' : '';
-        return `
-          <label class="rute-check-item" style="margin:0; font-weight:400; color:var(--text);">
-            <span style="display:flex; align-items:center; gap:10px;">
-              <input type="checkbox" class="rute-bon-cb" value="${escapeHtml(rec.id)}" ${checked}>
-              <span>
-                <strong>${escapeHtml(rec.namaPelanggan || '-')}</strong>
-                <span class="faktur-pill">${escapeHtml(rec.id)}</span>
-                <small style="color:var(--muted); margin-left:6px;">${formatTanggalIndo(rec.tanggal)}</small>
-              </span>
-            </span>
-            <strong>${formatRupiah(rec.grandTotal)}</strong>
-          </label>
-        `;
-      }).join('');
-    }
-
+    renderRuteBonChecklist(); // [REVISI]
     document.getElementById('ruteModal').classList.add('active');
     setTimeout(() => namaEl.focus(), 50);
+  }
+
+  /* [REVISI] Checkbox pemilihan bon pada modal rute: filter nama pelanggan + maks 10 tampil */
+  function toggleRuteBonSelection(bonId, checked) {
+    const key = String(bonId);
+    if (checked) selectedRuteBonIds.add(key);
+    else selectedRuteBonIds.delete(key);
+  }
+
+  function renderRuteBonChecklist() {
+    const listEl = document.getElementById('ruteBonChecklist');
+    if (!listEl) return;
+
+    const keyword = (document.getElementById('ruteBonSearchInput')?.value || '').trim().toLowerCase();
+
+    if (historyBon.length === 0) {
+      listEl.innerHTML = '<div style="padding:16px; text-align:center; color:var(--muted);">Belum ada riwayat bon untuk dipilih.</div>';
+      return;
+    }
+
+    const filtered = historyBon.filter(rec => {
+      if (!keyword) return true;
+      const nama = String(rec.namaPelanggan || '').toLowerCase();
+      const id = String(rec.id || '').toLowerCase();
+      return nama.includes(keyword) || id.includes(keyword);
+    });
+
+    const checkedFirst = [
+      ...filtered.filter(rec => selectedRuteBonIds.has(String(rec.id))),
+      ...filtered.filter(rec => !selectedRuteBonIds.has(String(rec.id)))
+    ];
+    const visibleList = checkedFirst.slice(0, 10);
+
+    if (visibleList.length === 0) {
+      listEl.innerHTML = '<div style="padding:16px; text-align:center; color:var(--muted);">Tidak ada riwayat bon yang cocok.</div>';
+      return;
+    }
+
+    listEl.innerHTML = visibleList.map(rec => {
+      const checked = selectedRuteBonIds.has(String(rec.id)) ? 'checked' : '';
+      return `
+        <label class="rute-check-item" style="margin:0; font-weight:400; color:var(--text);">
+          <span style="display:flex; align-items:center; gap:10px;">
+            <input type="checkbox" class="rute-bon-cb" value="${escapeHtml(rec.id)}" ${checked} onchange="toggleRuteBonSelection('${escapeJsAttr(rec.id)}', this.checked)">
+            <span>
+              <strong>${escapeHtml(rec.namaPelanggan || '-')}</strong>
+              <span class="faktur-pill">${escapeHtml(rec.id)}</span>
+              <small style="color:var(--muted); margin-left:6px;">${formatTanggalIndo(rec.tanggal)}</small>
+            </span>
+          </span>
+          <strong>${formatRupiah(rec.grandTotal)}</strong>
+        </label>
+      `;
+    }).join('');
   }
 
   function closeRuteModal() {
@@ -1775,7 +1889,7 @@
   async function simpanRuteKiriman() {
     const namaRute = document.getElementById('ruteNamaInput').value.trim();
     const tanggal = document.getElementById('ruteTanggalInput').value;
-    const bonIds = Array.from(document.querySelectorAll('.rute-bon-cb:checked')).map(cb => cb.value);
+    const bonIds = Array.from(selectedRuteBonIds); // [REVISI]
 
     if (!namaRute) {
       showStatusPopup('Nama rute wajib diisi.', true, 'Peringatan');
@@ -1872,6 +1986,7 @@
               <td style="color:var(--muted);">(Bon tidak ditemukan)</td>
               <td class="num-right">-</td>
               <td>-</td>
+              <td>-</td>
               <td class="num-right"></td>
             </tr>
           `;
@@ -1880,6 +1995,11 @@
         totalRute += nominal;
 
         const pInfo = getPaymentInfoByFaktur(rec.id);
+        const keyFaktur = String(rec.id || '').trim().toLowerCase(); // [REVISI]
+        const isPaidMethod = pInfo.status === 'lunas' && (pInfo.metode.toLowerCase() === 'cash' || pInfo.metode.toLowerCase() === 'transfer'); // [REVISI]
+        const isUnlocked = unlockedPaymentEditSet.has(keyFaktur); // [REVISI]
+        const deliveryStatus = getDeliveryStatus(rec.id); // [REVISI]
+
         let statusBadgeHtml = `<span class="badge-unpaid">Belum Bayar</span>`;
         if (pInfo.status === 'lunas') {
           if (pInfo.metode.toLowerCase() === 'transfer') {
@@ -1893,18 +2013,27 @@
           totalBelumBayar += nominal;
         }
 
+        const deliveryBtnHtml = deliveryStatus === 'Done'
+          ? `<button class="btn-sheet" onclick="toggleDeliveryStatus('${escapeJsAttr(rec.id)}')">Done</button>`
+          : `<button class="btn-unpaid-rute" onclick="toggleDeliveryStatus('${escapeJsAttr(rec.id)}')">Not Done</button>`;
+
+        const aksiHtml = (isPaidMethod && !isUnlocked)
+          ? `<button class="btn-load" onclick="unlockRutePaymentEdit('${escapeJsAttr(rec.id)}')">Edit</button>`
+          : `
+              <div style="display:flex; gap:4px; justify-content:flex-end; flex-wrap:wrap;">
+                <button class="btn-pay-rute" onclick="bayarDariRute('${escapeJsAttr(rec.id)}', '${escapeJsAttr(rec.namaPelanggan || '')}', ${nominal})">Bayar</button>
+                <button class="btn-unpaid-rute" onclick="tandaiBelumBayar('${escapeJsAttr(rec.id)}')">Belum Bayar</button>
+              </div>
+            `;
+
         return `
           <tr>
             <td><span class="faktur-pill">${escapeHtml(rec.id)}</span></td>
             <td><strong>${escapeHtml(rec.namaPelanggan || '-')}</strong></td>
             <td class="num-right"><strong>${formatRupiah(nominal)}</strong></td>
             <td>${statusBadgeHtml}</td>
-            <td class="num-right">
-              <div style="display:flex; gap:4px; justify-content:flex-end; flex-wrap:wrap;">
-                <button class="btn-pay-rute" onclick="bayarDariRute('${escapeJsAttr(rec.id)}', '${escapeJsAttr(rec.namaPelanggan || '')}', ${nominal})">Bayar</button>
-                <button class="btn-unpaid-rute" onclick="tandaiBelumBayar('${escapeJsAttr(rec.id)}')">Belum Bayar</button>
-              </div>
-            </td>
+            <td>${deliveryBtnHtml}</td>
+            <td class="num-right">${aksiHtml}</td>
           </tr>
         `;
       }).join('');
@@ -1913,7 +2042,7 @@
         <tr class="rute-total-row">
           <td colspan="2">Total Nominal Rute (${bonIds.length} bon)</td>
           <td class="num-right">${formatRupiah(totalRute)}</td>
-          <td colspan="2"></td>
+          <td colspan="3"></td>
         </tr>
       `;
 
@@ -1952,6 +2081,7 @@
                     <th>Pelanggan</th>
                     <th class="num-right">Total</th>
                     <th>Status / Metode</th>
+                    <th>Pengiriman</th>
                     <th class="num-right">Aksi</th>
                   </tr>
                 </thead>
@@ -2062,9 +2192,9 @@
     const filterStatus = document.getElementById('filterStatusCatatanBon')?.value || 'all';
 
     const list = historyBon.filter(rec => {
-      const pInfo = getPaymentInfoByFaktur(rec.id);
-      if (filterStatus === 'lunas' && pInfo.status !== 'lunas') return false;
-      if (filterStatus === 'belum' && pInfo.status === 'lunas') return false;
+      const p = getPaymentSummaryByFaktur(rec.id, rec.grandTotal);
+      if (filterStatus === 'lunas' && p.status !== 'lunas') return false;
+      if (filterStatus === 'belum' && p.status === 'lunas') return false;
       if (keyword) {
         const hay = `${rec.id || ''} ${rec.namaPelanggan || ''}`.toLowerCase();
         if (!hay.includes(keyword)) return false;
@@ -2073,28 +2203,35 @@
     });
 
     if (list.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--muted);">Tidak ada catatan bon yang sesuai.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:var(--muted);">Tidak ada catatan bon yang sesuai.</td></tr>';
       return;
     }
 
     tbody.innerHTML = list.map(rec => {
-      const pInfo = getPaymentInfoByFaktur(rec.id);
-      const statusBadge = pInfo.status === 'lunas'
-        ? '<span class="badge-cash">LUNAS</span>'
-        : '<span class="badge-unpaid">BELUM LUNAS</span>';
-      const metodeLabel = pInfo.status === 'lunas' ? escapeHtml(pInfo.metode) : '-';
+      const totalBon = Number(rec.grandTotal) || 0;
+      const p = getPaymentSummaryByFaktur(rec.id, totalBon);
+
+      let statusHtml = '<span class="badge-unpaid">BELUM LUNAS</span>';
+      let aksiHtml = `<button class="btn-pay-rute" onclick="bayarDariRute('${escapeJsAttr(rec.id)}', '${escapeJsAttr(rec.namaPelanggan || '')}', ${p.sisaHutang})">Bayar</button>`;
+
+      if (p.status === 'lunas') {
+        statusHtml = '<span class="badge-cash">LUNAS</span>';
+        aksiHtml = '<span style="color:var(--muted); font-size:0.78rem; font-weight:700;">Selesai</span>';
+      } else if (p.status === 'cicil') {
+        statusHtml = `<span class="badge-status">CICIL</span> <small style="display:block; color:var(--danger); font-weight:700; margin-top:2px;">Sisa: ${formatRupiah(p.sisaHutang)}</small>`;
+        aksiHtml = `<button class="btn-pay-rute" onclick="bayarDariRute('${escapeJsAttr(rec.id)}', '${escapeJsAttr(rec.namaPelanggan || '')}', ${p.sisaHutang})">Bayar</button>`;
+      }
 
       return `
         <tr>
           <td><span class="faktur-pill">${escapeHtml(rec.id || '-')}</span></td>
           <td>${formatTanggalIndo(rec.tanggal)}</td>
           <td><strong>${escapeHtml(rec.namaPelanggan || '-')}</strong></td>
-          <td class="num-right"><strong>${formatRupiah(rec.grandTotal || 0)}</strong></td>
-          <td>${statusBadge}</td>
-          <td>${metodeLabel}</td>
-          <td class="num-right">
-            <button class="btn-pay-rute" onclick="bayarDariRute('${escapeJsAttr(rec.id)}', '${escapeJsAttr(rec.namaPelanggan || '')}', ${Number(rec.grandTotal) || 0})">Bayar</button>
-          </td>
+          <td class="num-right"><strong>${formatRupiah(totalBon)}</strong></td>
+          <td class="num-right">${formatRupiah(p.totalBayar)}</td>
+          <td>${statusHtml}</td>
+          <td>${escapeHtml(p.metode)}</td>
+          <td class="num-right">${aksiHtml}</td>
         </tr>
       `;
     }).join('');
@@ -2905,7 +3042,9 @@
       const res = await postToSheet({ action: 'savePembayaran', tanggal, noFaktur, namaPelanggan: nama, nominal, metodePembayaran, keterangan }); // [REVISI]
       if (res.status === 'ok') {
         if (noFaktur) {
-          delete unpaidOverrideMap[noFaktur.toLowerCase()];
+          const fk = noFaktur.toLowerCase();
+          delete unpaidOverrideMap[fk];
+          unlockedPaymentEditSet.delete(fk); // [REVISI]
           saveUnpaidMap();
         }
         document.getElementById('payNominal').value = '';
