@@ -350,6 +350,7 @@
     .btn-del { background: #fee2e2; color: var(--danger); padding: 5px 9px; border-radius: 5px; font-size: 0.78rem; font-weight: 700; border: none; cursor: pointer; }
     .btn-load { background: #dbeafe; color: var(--primary); padding: 5px 9px; border-radius: 5px; font-size: 0.78rem; font-weight: 700; border: none; cursor: pointer; margin-right: 4px; }
     .btn-pay-rute { background: #16a34a; color: #ffffff; padding: 5px 12px; border-radius: 5px; font-size: 0.78rem; font-weight: 700; border: none; cursor: pointer; white-space: nowrap; }
+    .btn-print-rute { background: #0f172a; color: #ffffff; padding: 5px 10px; border-radius: 5px; font-size: 0.78rem; font-weight: 700; border: none; cursor: pointer; white-space: nowrap; }
     .btn-sheet { background: #dcfce7; color: #166534; padding: 5px 10px; border-radius: 5px; font-size: 0.78rem; font-weight: 700; border: 1px solid #86efac; cursor: pointer; white-space: nowrap; }
     .btn-sheet:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-clear-all { background: #fee2e2; color: var(--danger); padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; border: none; cursor: pointer; }
@@ -430,6 +431,67 @@
     .rute-check-item:last-child { border-bottom: none; }
     .rute-check-item:hover { background: #eff6ff; }
     .rute-check-item input[type="checkbox"] { width: auto; transform: scale(1.15); cursor: pointer; }
+    .rute-total-row td {
+      background: #f1f5f9 !important;
+      font-weight: 800;
+      color: var(--primary);
+      border-top: 2px solid #cbd5e1 !important;
+    }
+
+    /* PRINT RUTE AREA (A4, 25 BON / HALAMAN) */
+    #rutePrintArea { display: none; }
+    .rute-print-page {
+      background: #ffffff;
+      color: #000000;
+      width: 100%;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      font-size: 12px;
+      line-height: 1.35;
+    }
+    .rute-print-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 2px solid #000;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+    }
+    .rute-print-title { font-size: 16px; font-weight: 800; margin: 0; }
+    .rute-print-meta { font-size: 11.5px; text-align: right; }
+    .rute-print-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    .rute-print-table th, .rute-print-table td {
+      border-bottom: 1px solid #cbd5e1;
+      padding: 5px 6px;
+      font-size: 11.5px;
+      vertical-align: top;
+      overflow-wrap: anywhere;
+    }
+    .rute-print-table th {
+      background: #f1f5f9;
+      border-top: 1.5px solid #000;
+      border-bottom: 1.5px solid #000;
+      text-align: left;
+      font-weight: 800;
+    }
+    .rute-print-table th.r, .rute-print-table td.r { text-align: right; white-space: nowrap; }
+    .rute-print-table th.c, .rute-print-table td.c { text-align: center; width: 42px; }
+    .rute-print-total {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 800;
+      font-size: 13px;
+      border-top: 2px solid #000;
+      border-bottom: 2px solid #000;
+      padding: 6px 4px;
+      margin-top: 8px;
+    }
+    .rute-print-footer {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: #334155;
+      margin-top: 6px;
+    }
 
     .num-right { text-align: right !important; }
 
@@ -508,7 +570,7 @@
       margin: 0 auto 14px;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
       font-family: 'Segoe UI', Arial, sans-serif;
-      font-size: 14px;
+      font-size: 12px;
       line-height: 1.32;
     }
     .receipt-page:last-child { margin-bottom: 0; }
@@ -590,6 +652,22 @@
         break-after: auto;
       }
       .receipt-page.hide-on-print { display: none !important; }
+
+      body.printing-rute #previewModal { display: none !important; }
+      body.printing-rute #rutePrintArea {
+        display: block !important;
+        position: static !important;
+        background: #fff !important;
+        width: 100% !important;
+      }
+      body.printing-rute .rute-print-page {
+        page-break-after: always;
+        break-after: page;
+      }
+      body.printing-rute .rute-print-page:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
     }
   </style>
 </head>
@@ -1011,6 +1089,9 @@
     </div>
   </div>
 </div>
+
+<!-- AREA CETAK RUTE KIRIMAN (A4, 25 BON / HALAMAN) -->
+<div id="rutePrintArea"></div>
 
 <!-- MODAL PRATINJAU BON -->
 <div class="modal-overlay" id="previewModal" onclick="if(event.target===this) closePreviewModal()">
@@ -1541,6 +1622,8 @@
 
     container.innerHTML = filtered.map(rute => {
       const bonIds = Array.isArray(rute.bonIds) ? rute.bonIds : [];
+      let totalRute = 0;
+
       const rowsHtml = bonIds.map(bonId => {
         const rec = historyBon.find(h => String(h.id) === String(bonId));
         if (!rec) {
@@ -1553,17 +1636,27 @@
             </tr>
           `;
         }
+        const nominal = Number(rec.grandTotal) || 0;
+        totalRute += nominal;
         return `
           <tr>
             <td><span class="faktur-pill">${escapeHtml(rec.id)}</span></td>
             <td><strong>${escapeHtml(rec.namaPelanggan || '-')}</strong></td>
-            <td class="num-right"><strong>${formatRupiah(rec.grandTotal)}</strong></td>
+            <td class="num-right"><strong>${formatRupiah(nominal)}</strong></td>
             <td class="num-right">
               <button class="btn-pay-rute" onclick="bayarDariRute('${escapeJsAttr(rec.id)}', '${escapeJsAttr(rec.namaPelanggan || '')}')">Bayar</button>
             </td>
           </tr>
         `;
       }).join('');
+
+      const totalRowHtml = `
+        <tr class="rute-total-row">
+          <td colspan="2">Total Nominal Rute (${bonIds.length} bon)</td>
+          <td class="num-right">${formatRupiah(totalRute)}</td>
+          <td></td>
+        </tr>
+      `;
 
       return `
         <div class="rute-card">
@@ -1574,6 +1667,7 @@
               <span style="font-size:0.8rem; color:var(--muted); margin-left:6px;">(${bonIds.length} bon)</span>
             </div>
             <div style="display:flex; gap:6px;">
+              <button class="btn-print-rute" onclick="cetakRuteKiriman('${escapeJsAttr(rute.id)}')">Print Rute</button>
               <button class="btn-load" onclick="openTambahRuteModal('${escapeJsAttr(rute.id)}')">Edit Rute</button>
               <button class="btn-del" onclick="hapusRuteKiriman('${escapeJsAttr(rute.id)}')">Hapus</button>
             </div>
@@ -1588,12 +1682,92 @@
                   <th class="num-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody>${rowsHtml}</tbody>
+              <tbody>${rowsHtml}${totalRowHtml}</tbody>
             </table>
           </div>
         </div>
       `;
     }).join('');
+  }
+
+  function cetakRuteKiriman(ruteId) {
+    const rute = ruteList.find(r => String(r.id) === String(ruteId));
+    if (!rute) return;
+
+    const bonIds = Array.isArray(rute.bonIds) ? rute.bonIds : [];
+    const entries = bonIds.map(bonId => {
+      const rec = historyBon.find(h => String(h.id) === String(bonId));
+      return {
+        id: bonId,
+        namaPelanggan: rec ? (rec.namaPelanggan || '-') : '(Bon tidak ditemukan)',
+        grandTotal: rec ? (Number(rec.grandTotal) || 0) : 0
+      };
+    });
+
+    const totalRute = entries.reduce((sum, e) => sum + e.grandTotal, 0);
+    const ITEMS_PER_PAGE = 25;
+    const chunks = [];
+    if (entries.length === 0) {
+      chunks.push([]);
+    } else {
+      for (let i = 0; i < entries.length; i += ITEMS_PER_PAGE) {
+        chunks.push(entries.slice(i, i + ITEMS_PER_PAGE));
+      }
+    }
+
+    const totalPages = chunks.length;
+    const printArea = document.getElementById('rutePrintArea');
+    printArea.innerHTML = chunks.map((chunk, pIdx) => {
+      const isLast = pIdx === totalPages - 1;
+      const rowsHtml = chunk.length === 0
+        ? '<tr><td colspan="4" class="c" style="padding:12px;">- Tidak ada bon pada rute ini -</td></tr>'
+        : chunk.map((it, idx) => `
+            <tr>
+              <td class="c">${(pIdx * ITEMS_PER_PAGE) + idx + 1}</td>
+              <td>${escapeHtml(it.id)}</td>
+              <td>${escapeHtml(it.namaPelanggan)}</td>
+              <td class="r">${formatRupiah(it.grandTotal)}</td>
+            </tr>
+          `).join('');
+
+      return `
+        <div class="rute-print-page">
+          <div class="rute-print-header">
+            <div>
+              <h2 class="rute-print-title">RUTE KIRIMAN — ${escapeHtml(rute.namaRute || '-')}</h2>
+              <div style="font-size:11px; color:#334155;">GADING JAYA • Total ${entries.length} bon</div>
+            </div>
+            <div class="rute-print-meta">
+              <div><strong>Tanggal:</strong> ${formatTanggalIndo(rute.tanggal)}</div>
+              <div><strong>Halaman:</strong> ${pIdx + 1} / ${totalPages}</div>
+            </div>
+          </div>
+          <table class="rute-print-table">
+            <thead>
+              <tr>
+                <th class="c">No</th>
+                <th style="width:28%;">No. Faktur</th>
+                <th>Pelanggan</th>
+                <th class="r" style="width:22%;">Total</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+          ${isLast
+            ? `<div class="rute-print-total"><span>TOTAL NOMINAL RUTE</span><span>${formatRupiah(totalRute)}</span></div>`
+            : `<div class="rute-print-footer"><span>Bersambung ke halaman ${pIdx + 2}...</span><span>Halaman ${pIdx + 1} / ${totalPages}</span></div>`}
+        </div>
+      `;
+    }).join('');
+
+    const cleanup = () => {
+      document.body.classList.remove('printing-rute');
+      window.removeEventListener('afterprint', cleanup);
+    };
+    window.addEventListener('afterprint', cleanup);
+    document.body.classList.add('printing-rute');
+    window.print();
+    setTimeout(cleanup, 1200);
   }
 
   /* MODAL POP-UP BERHASIL / ERROR */
