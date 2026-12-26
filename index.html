@@ -26,23 +26,26 @@
     .welcome-screen {
       min-height: calc(100vh - 32px);
       display: flex;
-      align-items: center;
+      align-items: flex-end; /* opsional: geser kartu ke bawah agar wajah di tengah lebih terbuka */
       justify-content: center;
-      padding: 20px 0;
-      background: linear-gradient(rgba(15, 23, 42, 0.45), rgba(15, 23, 42, 0.45)),
-                  url('boss.jpeg') center/cover no-repeat;
+      padding: 28px 16px;
+      background: linear-gradient(rgba(15, 23, 42, 0.22), rgba(15, 23, 42, 0.45)),
+                  url('boss.jpeg') center 25% / cover no-repeat;
       border-radius: 20px;
     }
+
     .welcome-card {
       width: 100%;
       max-width: 620px;
-      background: linear-gradient(160deg, #0f172a 0%, #1e3a8a 65%, #2563eb 100%);
+      background: linear-gradient(160deg, rgba(15, 23, 42, 0.52) 0%, rgba(30, 58, 138, 0.48) 65%, rgba(37, 99, 235, 0.45) 100%);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
       color: #ffffff;
       border-radius: 20px;
-      padding: 44px 36px;
+      padding: 32px 32px;
       text-align: center;
-      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.28);
     }
     .welcome-badge {
       display: inline-block;
