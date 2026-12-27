@@ -18,7 +18,7 @@
       --danger: #dc2626;
     }
 
-* { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
     .container { max-width: 1320px; margin: 0 auto; }
 
@@ -282,7 +282,7 @@
     .grid-3 { display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: 12px; }
     .grid-4 { display: grid; grid-template-columns: 1fr 1.3fr 1.2fr 1.3fr; gap: 10px; align-items: end; }
     .grid-5 { display: grid; grid-template-columns: 0.9fr 0.9fr 1.3fr 1.1fr 1.2fr; gap: 10px; align-items: end; }
-    .grid-6 { display: grid; grid-template-columns: 0.9fr 0.9fr 1.2fr 1fr 0.9fr 1.1fr; gap: 10px; align-items: end; } /* [REVISI] */
+    .grid-6 { display: grid; grid-template-columns: 0.9fr 0.9fr 1.2fr 1fr 0.9fr 1.1fr; gap: 10px; align-items: end; }
     .grid-item-row { display: grid; grid-template-columns: 1.9fr 0.8fr 1fr 1.15fr; gap: 9px; align-items: end; }
     .filter-row { display: grid; grid-template-columns: 1.5fr 1fr 1fr auto auto; gap: 10px; align-items: end; margin-bottom: 10px; }
     .filter-row > div { min-width: 0; }
@@ -361,7 +361,7 @@
     .btn-del { background: #fee2e2; color: var(--danger); padding: 5px 9px; border-radius: 5px; font-size: 0.78rem; font-weight: 700; border: none; cursor: pointer; }
     .btn-load { background: #dbeafe; color: var(--primary); padding: 5px 9px; border-radius: 5px; font-size: 0.78rem; font-weight: 700; border: none; cursor: pointer; margin-right: 4px; }
     .btn-pay-rute { background: #16a34a; color: #ffffff; padding: 5px 12px; border-radius: 5px; font-size: 0.78rem; font-weight: 700; border: none; cursor: pointer; white-space: nowrap; }
-    .btn-unpaid-rute { background: #fef3c7; color: #b45309; padding: 5px 10px; border-radius: 5px; font-size: 0.78rem; font-weight: 700; border: 1px solid #fcd34d; cursor: pointer; white-space: nowrap; } /* [REVISI] */
+    .btn-unpaid-rute { background: #fef3c7; color: #b45309; padding: 5px 10px; border-radius: 5px; font-size: 0.78rem; font-weight: 700; border: 1px solid #fcd34d; cursor: pointer; white-space: nowrap; }
     .btn-print-rute { background: #0f172a; color: #ffffff; padding: 5px 10px; border-radius: 5px; font-size: 0.78rem; font-weight: 700; border: none; cursor: pointer; white-space: nowrap; }
     .btn-sheet { background: #dcfce7; color: #166534; padding: 5px 10px; border-radius: 5px; font-size: 0.78rem; font-weight: 700; border: 1px solid #86efac; cursor: pointer; white-space: nowrap; }
     .btn-sheet:disabled { opacity: 0.55; cursor: not-allowed; }
@@ -371,9 +371,9 @@
     .badge-synced { display: inline-block; font-size: 0.72rem; font-weight: 700; background: #dcfce7; color: #166534; padding: 2px 7px; border-radius: 99px; margin-left: 4px; }
     .badge-status { display: inline-block; font-size: 0.74rem; font-weight: 700; background: #dbeafe; color: var(--primary); padding: 2px 8px; border-radius: 99px; }
     .badge-hutang { display: inline-block; font-size: 0.76rem; font-weight: 800; background: #fee2e2; color: var(--danger); padding: 3px 9px; border-radius: 99px; }
-    .badge-cash { display: inline-block; font-size: 0.74rem; font-weight: 800; background: #dcfce7; color: #166534; padding: 3px 9px; border-radius: 99px; } /* [REVISI] */
-    .badge-transfer { display: inline-block; font-size: 0.74rem; font-weight: 800; background: #dbeafe; color: #1e40af; padding: 3px 9px; border-radius: 99px; } /* [REVISI] */
-    .badge-unpaid { display: inline-block; font-size: 0.74rem; font-weight: 800; background: #fef3c7; color: #b45309; padding: 3px 9px; border-radius: 99px; } /* [REVISI] */
+    .badge-cash { display: inline-block; font-size: 0.74rem; font-weight: 800; background: #dcfce7; color: #166534; padding: 3px 9px; border-radius: 99px; }
+    .badge-transfer { display: inline-block; font-size: 0.74rem; font-weight: 800; background: #dbeafe; color: #1e40af; padding: 3px 9px; border-radius: 99px; }
+    .badge-unpaid { display: inline-block; font-size: 0.74rem; font-weight: 800; background: #fef3c7; color: #b45309; padding: 3px 9px; border-radius: 99px; }
     .faktur-pill {
       display: inline-block;
       margin-left: 6px;
@@ -425,7 +425,7 @@
       padding-bottom: 10px;
       border-bottom: 1px dashed #cbd5e1;
       margin-bottom: 10px;
-      cursor: pointer; /* [REVISI] klik header untuk hide/show */
+      cursor: pointer;
     }
     .rute-card-header.collapsed {
       padding-bottom: 0;
@@ -433,7 +433,7 @@
       margin-bottom: 0;
     }
     .rute-card-title { font-size: 1rem; font-weight: 800; color: var(--primary); }
-    .rute-summary-bar { /* [REVISI] */
+    .rute-summary-bar {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
@@ -688,7 +688,7 @@
     .total-box { border-top: 1px dashed #000; border-bottom: 1px dashed #000; padding: 6px 0; margin: 8px 0 6px; display: flex; justify-content: space-between; font-weight: 800; font-size: 1.05em; }
     .page-indicator { font-size: 0.82em; font-weight: 700; text-align: right; margin-top: 4px; color: #334155; }
 
-   @media print {
+    @media print {
       @page { size: A4 portrait; margin: 10mm; }
       body { background: #fff; padding: 0; margin: 0; }
       .welcome-screen, .app-shell, #statusModal, #pinModal, #ruteModal, .modal-header, .modal-actions.no-print { display: none !important; }
@@ -807,7 +807,6 @@
       <span>Daftar hutang</span>
       <span class="tab-badge" id="hutangCountBadge">0</span>
     </button>
-    <!-- [REVISI] Tab baru di bawah Daftar hutang -->
     <button class="tab-btn" id="btnTabCatatanBon" onclick="switchTab('catatan')">
       <span>Catatan Bon Lunas/Belum Lunas</span>
       <span class="tab-badge" id="catatanCountBadge">0</span>
@@ -1039,7 +1038,6 @@
       <div class="sub-tab-content" id="subTabPembayaran">
         <div class="panel">
           <h2 class="panel-title">Input Pembayaran Hutang</h2>
-          <!-- [REVISI] grid-6 untuk dropdown Metode Pembayaran (Cash / Transfer) -->
           <div class="grid-6">
             <div class="form-group" style="margin-bottom:0;">
               <label>Tanggal Bayar</label>
@@ -1069,7 +1067,6 @@
               <input type="text" id="payKeterangan" value="Pembayaran Hutang">
             </div>
           </div>
-          <!-- [REVISI] Tombol Kosongkan Form -->
           <div style="margin-top:16px; display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap;">
             <button class="btn-clear-search" onclick="kosongkanFormPembayaran()">Kosongkan Form</button>
             <button class="btn btn-save-history" style="width:auto; padding:11px 26px;" id="btnSavePayment" onclick="simpanPembayaranKeSheet()">Simpan Pembayaran ke Sheet</button>
@@ -1122,7 +1119,6 @@
         <div class="panel-title">
           <span>Rute Kiriman</span>
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-            <!-- [REVISI] Search nama rute -->
             <input type="text" id="ruteSearchNama" placeholder="Cari nama rute..." style="width:190px;" oninput="renderRuteList()">
             <input type="date" id="ruteFilterTanggal" style="width:auto;" onchange="renderRuteList()">
             <button class="btn-clear-search" onclick="resetFilterRuteTanggal()">Semua Tgl</button>
@@ -1171,7 +1167,7 @@
       </div>
     </div>
 
-    <!-- [REVISI] TAB 6: CATATAN BON LUNAS/BELUM LUNAS -->
+    <!-- TAB 6: CATATAN BON LUNAS/BELUM LUNAS -->
     <div class="tab-content" id="tabCatatanBon">
       <div class="panel">
         <div class="panel-title">
@@ -1196,7 +1192,7 @@
         </div>
 
         <div class="hint-edit" style="margin-top:0; margin-bottom:12px;">
-          <strong>Lunas</strong> jika pembayaran sudah menutup total bon. <strong>Cicil</strong> jika sudah ada pembayaran sebagian beserta sisa hutangnya. <strong>Belum Lunas</strong> jika belum ada pembayaran.
+          <strong>Lunas</strong> jika bon disimpan sebagai CASH di Riwayat Bon atau pembayaran sudah menutup total bon. <strong>Bayar</strong> hanya tampil untuk bon <strong>AWAL HUTANG / HUTANG BARU</strong>.
         </div>
 
         <div style="overflow-x:auto;">
@@ -1240,7 +1236,6 @@
         <input type="date" id="ruteTanggalInput">
       </div>
     </div>
-    <!-- [REVISI] Search nama pelanggan + batas maks 10 tampil -->
     <div class="form-group">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap;">
         <label style="margin:0;">Pilih Riwayat Bon (Centang checkbox — maks. 10 tampil)</label>
@@ -1309,8 +1304,8 @@
   const CUSTOMERS_CACHE_KEY = 'gading_jaya_customers_cache_v1';
   const ITEMS_CACHE_KEY = 'gading_jaya_items_catalog_v1';
   const RUTE_STORAGE_KEY = 'gading_jaya_rute_kiriman_v1';
-  const RUTE_UNPAID_KEY = 'gading_jaya_rute_unpaid_v1'; // [REVISI]
-  const RUTE_DELIVERY_KEY = 'gading_jaya_rute_delivery_status_v1'; // [REVISI]
+  const RUTE_UNPAID_KEY = 'gading_jaya_rute_unpaid_v1';
+  const RUTE_DELIVERY_KEY = 'gading_jaya_rute_delivery_status_v1';
 
   let itemsBon = [];
   let editIndex = -1;
@@ -1324,11 +1319,12 @@
   let ruteList = [];
   let editingRuteId = null;
   let pendingPinCallback = null;
-  let collapsedRuteIds = new Set(); // [REVISI] untuk hide/show rincian rute
-  let unpaidOverrideMap = {}; // [REVISI] menandai faktur sebagai Belum Bayar secara manual
-  let deliveryStatusMap = {}; // [REVISI] { 'gj-0026': 'Done' | 'Not Done' }
-  let unlockedPaymentEditSet = new Set(); // [REVISI] faktur yang di-unlock dengan PIN 8120
-  let selectedRuteBonIds = new Set(); // [REVISI] mempertahankan centang saat search modal rute
+  let collapsedRuteIds = new Set();
+  let unpaidOverrideMap = {};
+  let deliveryStatusMap = {};
+  let ruteDeliverySyncMap = {}; // [REVISI] cache status Done/Not Done dari Google Sheet
+  let unlockedPaymentEditSet = new Set();
+  let selectedRuteBonIds = new Set();
 
   let suggestIndex = -1;
   let currentMatches = [];
@@ -1350,7 +1346,7 @@
     loadHistoryFromStorage();
     loadRuteFromStorage();
     loadUnpaidMap();
-    loadDeliveryStatusMap(); // [REVISI]
+    loadDeliveryStatusMap();
     harvestCatalogFromHistory();
 
     renderCustomersUI();
@@ -1374,7 +1370,10 @@
     });
   };
 
-  /* [REVISI] Helper status pembayaran per No. Faktur dari Sheet */
+  function normalizeFakturKey(id) {
+    return String(id || '').trim().toLowerCase();
+  }
+
   function loadUnpaidMap() {
     try {
       const raw = localStorage.getItem(RUTE_UNPAID_KEY);
@@ -1389,7 +1388,6 @@
     localStorage.setItem(RUTE_UNPAID_KEY, JSON.stringify(unpaidOverrideMap));
   }
 
-  /* [REVISI] Helper status pengiriman Done / Not Done & unlock edit dengan PIN 8120 */
   function loadDeliveryStatusMap() {
     try {
       const raw = localStorage.getItem(RUTE_DELIVERY_KEY);
@@ -1405,21 +1403,35 @@
   }
 
   function getDeliveryStatus(bonId) {
-    const key = String(bonId || '').trim().toLowerCase();
+    const key = normalizeFakturKey(bonId);
+    if (ruteDeliverySyncMap[key] === 'Done' || ruteDeliverySyncMap[key] === 'Not Done') {
+      return ruteDeliverySyncMap[key];
+    }
     return deliveryStatusMap[key] === 'Done' ? 'Done' : 'Not Done';
   }
 
-  function toggleDeliveryStatus(bonId) {
-    const key = String(bonId || '').trim().toLowerCase();
+  async function toggleDeliveryStatus(bonId) {
+    const key = normalizeFakturKey(bonId);
     if (!key) return;
-    deliveryStatusMap[key] = (getDeliveryStatus(bonId) === 'Done') ? 'Not Done' : 'Done';
+    const nextStatus = getDeliveryStatus(bonId) === 'Done' ? 'Not Done' : 'Done';
+
+    deliveryStatusMap[key] = nextStatus;
+    ruteDeliverySyncMap[key] = nextStatus;
     saveDeliveryStatusMap();
     renderRuteList();
+
+    try {
+      await postToSheet({
+        action: 'saveRuteDeliveryStatus',
+        bonId: String(bonId).trim(),
+        status: nextStatus
+      });
+    } catch (e) {}
   }
 
   function unlockRutePaymentEdit(bonId) {
     openPinModal('Masukkan PIN 8120 untuk mengubah status pembayaran bon ini', () => {
-      const key = String(bonId || '').trim().toLowerCase();
+      const key = normalizeFakturKey(bonId);
       unlockedPaymentEditSet.add(key);
       delete unpaidOverrideMap[key];
       saveUnpaidMap();
@@ -1428,7 +1440,7 @@
   }
 
   function getPaymentInfoByFaktur(bonId) {
-    const target = String(bonId || '').trim().toLowerCase();
+    const target = normalizeFakturKey(bonId);
     if (!target) return { status: 'belum', metode: '', label: 'Belum Bayar' };
 
     if (unpaidOverrideMap[target]) {
@@ -1436,7 +1448,7 @@
     }
 
     const matches = hutangRows.filter(r => {
-      const sb = String(r.sumberBon || '').trim().toLowerCase();
+      const sb = normalizeFakturKey(r.sumberBon);
       return sb === target && (Number(r.pembayaran) || 0) > 0;
     });
 
@@ -1449,38 +1461,71 @@
     return { status: 'belum', metode: '', label: 'Belum Bayar' };
   }
 
-  /* [REVISI] Ringkasan pembayaran per no. faktur (totalBayar, sisaHutang, lunas / cicil / belum) */
+  /* [REVISI] Sinkron dengan Riwayat Bon: CASH otomatis LUNAS, aksi Bayar hanya untuk AWAL HUTANG / HUTANG BARU */
   function getPaymentSummaryByFaktur(bonId, totalBon) {
-    const target = String(bonId || '').trim().toLowerCase();
+    const target = normalizeFakturKey(bonId);
     const total = Number(totalBon) || 0;
     if (!target) {
-      return { totalBayar: 0, sisaHutang: total, status: 'belum', metode: '-' };
+      return { totalBayar: 0, sisaHutang: total, status: 'belum', metode: '-', canPay: false };
     }
 
+    const rec = historyBon.find(h => normalizeFakturKey(h.id) === target);
+    const jenis = String(rec?.hutangJenis || '').trim().toUpperCase();
+    const isCashHistory = Boolean(rec?.hutangSynced) && jenis === 'CASH';
+    const isHutangHistory = jenis === 'AWAL HUTANG' || jenis === 'HUTANG BARU';
+
     const matches = hutangRows.filter(r =>
-      String(r.sumberBon || '').trim().toLowerCase() === target &&
+      normalizeFakturKey(r.sumberBon) === target &&
       (Number(r.pembayaran) || 0) > 0
     );
 
-    const totalBayar = matches.reduce((sum, r) => sum + (Number(r.pembayaran) || 0), 0);
+    const totalBayarSheet = matches.reduce((sum, r) => sum + (Number(r.pembayaran) || 0), 0);
     const latestMetode = matches.length > 0
       ? (String(matches[matches.length - 1].metodePembayaran || 'Cash').trim() || 'Cash')
-      : '-';
+      : 'Cash';
 
-    if (unpaidOverrideMap[target] || totalBayar <= 0) {
-      return { totalBayar: 0, sisaHutang: total, status: 'belum', metode: '-' };
+    if (isCashHistory && !unpaidOverrideMap[target]) {
+      return {
+        totalBayar: Math.max(totalBayarSheet, total),
+        sisaHutang: 0,
+        status: 'lunas',
+        metode: latestMetode,
+        canPay: false
+      };
     }
 
-    const sisaHutang = Math.max(0, total - totalBayar);
+    if (unpaidOverrideMap[target] || totalBayarSheet <= 0) {
+      return {
+        totalBayar: 0,
+        sisaHutang: total,
+        status: 'belum',
+        metode: '-',
+        canPay: isHutangHistory
+      };
+    }
+
+    const sisaHutang = Math.max(0, total - totalBayarSheet);
     if (sisaHutang <= 0) {
-      return { totalBayar, sisaHutang: 0, status: 'lunas', metode: latestMetode };
+      return {
+        totalBayar: totalBayarSheet,
+        sisaHutang: 0,
+        status: 'lunas',
+        metode: latestMetode,
+        canPay: false
+      };
     }
 
-    return { totalBayar, sisaHutang, status: 'cicil', metode: latestMetode };
+    return {
+      totalBayar: totalBayarSheet,
+      sisaHutang,
+      status: 'cicil',
+      metode: latestMetode,
+      canPay: true
+    };
   }
 
   function tandaiBelumBayar(bonId) {
-    const key = String(bonId || '').trim().toLowerCase();
+    const key = normalizeFakturKey(bonId);
     if (!key) return;
     unpaidOverrideMap[key] = true;
     saveUnpaidMap();
@@ -1788,9 +1833,20 @@
     const url = GAS_URL + (GAS_URL.includes('?') ? '&' : '?') + 'action=getRuteKiriman&t=' + Date.now();
     const res = await fetch(url);
     const data = await res.json();
-    if (data.status === 'ok' && Array.isArray(data.routes)) {
-      ruteList = data.routes;
-      saveRuteToStorage();
+    if (data.status === 'ok') {
+      if (Array.isArray(data.routes)) {
+        ruteList = data.routes;
+        saveRuteToStorage();
+      }
+      if (data.deliveryMap && typeof data.deliveryMap === 'object') {
+        Object.keys(data.deliveryMap).forEach(k => {
+          const nk = normalizeFakturKey(k);
+          const val = data.deliveryMap[k] === 'Done' ? 'Done' : 'Not Done';
+          ruteDeliverySyncMap[nk] = val;
+          deliveryStatusMap[nk] = val;
+        });
+        saveDeliveryStatusMap();
+      }
       renderRuteList();
     }
   }
@@ -1807,9 +1863,9 @@
     const titleEl = document.getElementById('ruteModalTitle');
     const namaEl = document.getElementById('ruteNamaInput');
     const tglEl = document.getElementById('ruteTanggalInput');
-    const searchEl = document.getElementById('ruteBonSearchInput'); // [REVISI]
+    const searchEl = document.getElementById('ruteBonSearchInput');
 
-    selectedRuteBonIds = new Set(); // [REVISI]
+    selectedRuteBonIds = new Set();
     if (searchEl) searchEl.value = '';
 
     if (editId) {
@@ -1826,12 +1882,11 @@
       tglEl.value = document.getElementById('ruteFilterTanggal').value || document.getElementById('inputTanggal').value;
     }
 
-    renderRuteBonChecklist(); // [REVISI]
+    renderRuteBonChecklist();
     document.getElementById('ruteModal').classList.add('active');
     setTimeout(() => namaEl.focus(), 50);
   }
 
-  /* [REVISI] Checkbox pemilihan bon pada modal rute: filter nama pelanggan + maks 10 tampil */
   function toggleRuteBonSelection(bonId, checked) {
     const key = String(bonId);
     if (checked) selectedRuteBonIds.add(key);
@@ -1893,7 +1948,7 @@
   async function simpanRuteKiriman() {
     const namaRute = document.getElementById('ruteNamaInput').value.trim();
     const tanggal = document.getElementById('ruteTanggalInput').value;
-    const bonIds = Array.from(selectedRuteBonIds); // [REVISI]
+    const bonIds = Array.from(selectedRuteBonIds);
 
     if (!namaRute) {
       showStatusPopup('Nama rute wajib diisi.', true, 'Peringatan');
@@ -1961,7 +2016,7 @@
     if (!container) return;
 
     const filterTgl = document.getElementById('ruteFilterTanggal')?.value || '';
-    const keywordNama = (document.getElementById('ruteSearchNama')?.value || '').trim().toLowerCase(); // [REVISI]
+    const keywordNama = (document.getElementById('ruteSearchNama')?.value || '').trim().toLowerCase();
     const filtered = ruteList.filter(r => {
       if (filterTgl && r.tanggal !== filterTgl) return false;
       if (keywordNama && !String(r.namaRute || '').toLowerCase().includes(keywordNama)) return false;
@@ -1999,10 +2054,10 @@
         totalRute += nominal;
 
         const pInfo = getPaymentInfoByFaktur(rec.id);
-        const keyFaktur = String(rec.id || '').trim().toLowerCase(); // [REVISI]
-        const isPaidMethod = pInfo.status === 'lunas' && (pInfo.metode.toLowerCase() === 'cash' || pInfo.metode.toLowerCase() === 'transfer'); // [REVISI]
-        const isUnlocked = unlockedPaymentEditSet.has(keyFaktur); // [REVISI]
-        const deliveryStatus = getDeliveryStatus(rec.id); // [REVISI]
+        const keyFaktur = normalizeFakturKey(rec.id);
+        const isPaidMethod = pInfo.status === 'lunas' && (pInfo.metode.toLowerCase() === 'cash' || pInfo.metode.toLowerCase() === 'transfer');
+        const isUnlocked = unlockedPaymentEditSet.has(keyFaktur);
+        const deliveryStatus = getDeliveryStatus(rec.id);
 
         let statusBadgeHtml = `<span class="badge-unpaid">Belum Bayar</span>`;
         if (pInfo.status === 'lunas') {
@@ -2179,7 +2234,7 @@
     setTimeout(cleanup, 1200);
   }
 
-  /* [REVISI] TAB CATATAN BON LUNAS / BELUM LUNAS */
+  /* TAB CATATAN BON LUNAS / BELUM LUNAS */
   function resetFilterCatatanBon() {
     document.getElementById('searchCatatanBon').value = '';
     document.getElementById('filterStatusCatatanBon').value = 'all';
@@ -2216,14 +2271,15 @@
       const p = getPaymentSummaryByFaktur(rec.id, totalBon);
 
       let statusHtml = '<span class="badge-unpaid">BELUM LUNAS</span>';
-      let aksiHtml = `<button class="btn-pay-rute" onclick="bayarDariRute('${escapeJsAttr(rec.id)}', '${escapeJsAttr(rec.namaPelanggan || '')}', ${p.sisaHutang})">Bayar</button>`;
+      let aksiHtml = p.canPay
+        ? `<button class="btn-pay-rute" onclick="bayarDariRute('${escapeJsAttr(rec.id)}', '${escapeJsAttr(rec.namaPelanggan || '')}', ${p.sisaHutang})">Bayar</button>`
+        : '<span style="color:var(--muted); font-size:0.78rem; font-weight:700;">-</span>';
 
       if (p.status === 'lunas') {
         statusHtml = '<span class="badge-cash">LUNAS</span>';
         aksiHtml = '<span style="color:var(--muted); font-size:0.78rem; font-weight:700;">Selesai</span>';
       } else if (p.status === 'cicil') {
         statusHtml = `<span class="badge-status">CICIL</span> <small style="display:block; color:var(--danger); font-weight:700; margin-top:2px;">Sisa: ${formatRupiah(p.sisaHutang)}</small>`;
-        aksiHtml = `<button class="btn-pay-rute" onclick="bayarDariRute('${escapeJsAttr(rec.id)}', '${escapeJsAttr(rec.namaPelanggan || '')}', ${p.sisaHutang})">Bayar</button>`;
       }
 
       return `
@@ -2600,14 +2656,14 @@
     document.getElementById('btnTabHistory').classList.toggle('active', tabName === 'history');
     document.getElementById('btnTabRute').classList.toggle('active', tabName === 'rute');
     document.getElementById('btnTabDaftarHutang').classList.toggle('active', tabName === 'hutang');
-    document.getElementById('btnTabCatatanBon').classList.toggle('active', tabName === 'catatan'); // [REVISI]
+    document.getElementById('btnTabCatatanBon').classList.toggle('active', tabName === 'catatan');
 
     document.getElementById('tabPelanggan').classList.toggle('active', tabName === 'pelanggan');
     document.getElementById('tabBuatBon').classList.toggle('active', tabName === 'buat');
     document.getElementById('tabHistory').classList.toggle('active', tabName === 'history');
     document.getElementById('tabRute').classList.toggle('active', tabName === 'rute');
     document.getElementById('tabDaftarHutang').classList.toggle('active', tabName === 'hutang');
-    document.getElementById('tabCatatanBon').classList.toggle('active', tabName === 'catatan'); // [REVISI]
+    document.getElementById('tabCatatanBon').classList.toggle('active', tabName === 'catatan');
 
     if (tabName === 'history') {
       fetchBonHistoryFromSheet().catch(() => {});
@@ -3013,6 +3069,7 @@
         rec.hutangJenis = jenis;
         saveHistoryToStorage();
         renderHistoryTable();
+        renderCatatanBonLunas();
         fetchHutangDataFromSheet(false);
         postToSheet({ action: 'saveBonHistory', ...rec }).catch(() => {});
         const extra = jenis === 'CASH' ? ' (kolom Cash)' : ` | Sisa Hutang: ${formatRupiah(res.sisaHutang)}`;
@@ -3032,7 +3089,7 @@
     const noFaktur = document.getElementById('payNoFaktur').value.trim();
     const nama = document.getElementById('payNamaPelanggan').value.trim();
     const nominal = parseAngkaKoma(document.getElementById('payNominal').value);
-    const metodePembayaran = document.getElementById('payMetodePembayaran').value; // [REVISI]
+    const metodePembayaran = document.getElementById('payMetodePembayaran').value;
     const keterangan = document.getElementById('payKeterangan').value.trim() || 'Pembayaran Hutang';
 
     if (!nama) { showStatusPopup('Ketik atau pilih nama pelanggan.', true, 'Peringatan'); return; }
@@ -3043,12 +3100,12 @@
     btn.textContent = 'Menyimpan...';
 
     try {
-      const res = await postToSheet({ action: 'savePembayaran', tanggal, noFaktur, namaPelanggan: nama, nominal, metodePembayaran, keterangan }); // [REVISI]
+      const res = await postToSheet({ action: 'savePembayaran', tanggal, noFaktur, namaPelanggan: nama, nominal, metodePembayaran, keterangan });
       if (res.status === 'ok') {
         if (noFaktur) {
           const fk = noFaktur.toLowerCase();
           delete unpaidOverrideMap[fk];
-          unlockedPaymentEditSet.delete(fk); // [REVISI]
+          unlockedPaymentEditSet.delete(fk);
           saveUnpaidMap();
         }
         document.getElementById('payNominal').value = '';
@@ -3135,7 +3192,7 @@
       const arrow = isExpanded ? '▼' : '▶';
       const itemsList = Array.isArray(rec.items) ? rec.items : [];
       const selectedJenis = String(rec.hutangJenis || '').toUpperCase();
-      const isHutang = (selectedJenis === 'AWAL HUTANG' || selectedJenis === 'HUTANG BARU'); // [REVISI]
+      const isHutang = (selectedJenis === 'AWAL HUTANG' || selectedJenis === 'HUTANG BARU');
 
       let detailRowHtml = '';
       if (isExpanded) {
