@@ -3002,25 +3002,40 @@
     }
 
     const totalPages = chunks.length;
-    const isThermal80 = size === '80mm';
-    const fmt80 = (n) => formatNominal(n);
+    const fmtRoll = (n) => formatNominal(n);
 
     container.innerHTML = chunks.map((chunk, pIdx) => {
       const isLast = pIdx === totalPages - 1;
+      const theadHtml = isRoll
+        ? `
+          <thead>
+            <tr>
+              <th style="text-align:left; width:72%;">Nama Barang</th>
+              <th style="text-align:right; width:28%;">Total</th>
+            </tr>
+          </thead>
+        `
+        : `
+          <thead>
+            <tr>
+              <th>Nama Barang</th>
+              <th class="c">Qty</th>
+              <th class="r">Harga Satuan</th>
+              <th class="r">Total Harga</th>
+            </tr>
+          </thead>
+        `;
+
       const rowsHtml = chunk.length === 0
         ? `<tr><td colspan="${isRoll ? 2 : 4}" style="text-align:center; padding:10px 0;">- Kosong -</td></tr>`
         : chunk.map((it, idx) => isRoll ? `
-            <tr class="roll-item-row">
-              <td style="border-bottom:none; padding-bottom:1px; vertical-align:top;">
-                ${idx + 1}. ${escapeHtml(it.nama)}
+            <tr>
+              <td style="text-align:left; padding:3px 4px 4px 0; border-bottom:1px dashed #000; vertical-align:top;">
+                <div style="font-weight:700;">${idx + 1}. ${escapeHtml(it.nama)}</div>
+                <div style="font-size:0.85em; padding-left:10px; margin-top:1px;">${it.qty} x ${fmtRoll(it.harga)}</div>
               </td>
-              <td class="r" style="border-bottom:none; padding-bottom:1px; vertical-align:top; white-space:nowrap;">
-                <strong>${fmt80(it.total)}</strong>
-              </td>
-            </tr>
-            <tr class="roll-sub-row">
-              <td colspan="2" style="padding-top:0; padding-bottom:4px; border-bottom:1px dashed #000; color:#000;">
-                ${it.qty} x ${fmt80(it.harga)}
+              <td style="text-align:right; padding:3px 0 4px 2px; border-bottom:1px dashed #000; vertical-align:top; white-space:nowrap; font-weight:700;">
+                ${fmtRoll(it.total)}
               </td>
             </tr>
           ` : `
@@ -3031,6 +3046,26 @@
               <td class="r">${formatRupiah(it.total)}</td>
             </tr>
           `).join('');
+
+      const pageFooter = isRoll
+        ? ''
+        : `
+          <div class="page-indicator">Hal ${pIdx + 1} / ${totalPages}</div>
+          ${!isLast ? '<div style="text-align:center; font-size:0.85em; margin-top:4px;">Bersambung ke halaman ' + (pIdx + 2) + '...</div>' : ''}
+        `;
+
+      return `
+        <div class="receipt-page ${paperClass}">
+          <!-- header & meta nota Anda tetap -->
+          <table class="bon-table">
+            ${theadHtml}
+            <tbody>${rowsHtml}</tbody>
+          </table>
+          ${isLast ? `<div class="total-box"><span>TOTAL</span><span>${formatRupiah(grandTotal)}</span></div>` : ''}
+          ${pageFooter}
+        </div>
+      `;
+    }).join('');
 
       return `
         <div class="receipt-page ${paperClass}">
