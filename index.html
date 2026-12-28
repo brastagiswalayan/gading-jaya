@@ -3047,26 +3047,6 @@
             </tr>
           `).join('');
 
-      const pageFooter = isRoll
-        ? ''
-        : `
-          <div class="page-indicator">Hal ${pIdx + 1} / ${totalPages}</div>
-          ${!isLast ? '<div style="text-align:center; font-size:0.85em; margin-top:4px;">Bersambung ke halaman ' + (pIdx + 2) + '...</div>' : ''}
-        `;
-
-      return `
-        <div class="receipt-page ${paperClass}">
-          <!-- header & meta nota Anda tetap -->
-          <table class="bon-table">
-            ${theadHtml}
-            <tbody>${rowsHtml}</tbody>
-          </table>
-          ${isLast ? `<div class="total-box"><span>TOTAL</span><span>${formatRupiah(grandTotal)}</span></div>` : ''}
-          ${pageFooter}
-        </div>
-      `;
-    }).join('');
-
       return `
         <div class="receipt-page ${paperClass}">
           <div class="receipt-header">
@@ -3082,24 +3062,17 @@
             </div>
             <div class="meta-row">
               <span>Pelanggan: ${escapeHtml(namaPelanggan)}</span>
-              ${totalPages > 1 ? `<span>Hal ${pIdx + 1} / ${totalPages}</span>` : ''}
+              ${(!isRoll && totalPages > 1) ? `<span>Hal ${pIdx + 1} / ${totalPages}</span>` : ''}
             </div>
             ${hpPelanggan ? `<div class="meta-row"><span>No. HP: ${escapeHtml(hpPelanggan)}</span></div>` : ''}
           </div>
           <table class="bon-table">
-            <thead>
-              <tr>
-                <th>Nama Barang</th>
-                <th class="c">Qty</th>
-                <th class="r">Harga Satuan</th>
-                <th class="r">Total Harga</th>
-              </tr>
-            </thead>
+            ${theadHtml}
             <tbody>${rowsHtml}</tbody>
           </table>
           ${isLast
             ? `<div class="total-box"><span>TOTAL</span><span>${formatRupiah(grandTotal)}</span></div>`
-            : `<div class="page-indicator">Bersambung ke halaman ${pIdx + 2}...</div>`}
+            : (!isRoll ? `<div class="page-indicator">Bersambung ke halaman ${pIdx + 2}...</div>` : '')}
         </div>
       `;
     }).join('');
