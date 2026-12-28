@@ -804,31 +804,31 @@
         table-layout: fixed !important;
         border-collapse: collapse !important;
       }
-      body.print-80mm .receipt-page.paper-80:not(.hide-on-print) th,
-      body.print-80mm .receipt-page.paper-80:not(.hide-on-print) td {
-        padding: 1.5px 2px !important;
-        vertical-align: top !important;
-        word-break: break-word !important;
-        overflow-wrap: anywhere !important;
+      body.print-80mm .receipt-page.paper-80:not(.hide-on-print) th:nth-child(1),
+      body.print-80mm .receipt-page.paper-80:not(.hide-on-print) td:nth-child(1) {
+        width: 34% !important;
+        text-align: left !important;
+        padding: 1.5px 2px 1.5px 0 !important;
       }
-      body.print-80mm .roll-item-row td {
-        font-weight: 600;
+      body.print-80mm .receipt-page.paper-80:not(.hide-on-print) th:nth-child(2),
+      body.print-80mm .receipt-page.paper-80:not(.hide-on-print) td:nth-child(2) {
+        width: 10% !important;
+        text-align: center !important;
+        padding: 1.5px 2px 1.5px 0 !important;
       }
-      body.print-80mm .roll-sub-row td {
-        padding-bottom: 4px !important;
-        border-bottom: 1px dashed #000 !important;
-        font-size: 9.5px !important;
+      body.print-80mm .receipt-page.paper-80:not(.hide-on-print) th:nth-child(3),
+      body.print-80mm .receipt-page.paper-80:not(.hide-on-print) td:nth-child(3) {
+        width: 28% !important;
+        text-align: right !important;
+        padding: 1.5px 4px 1.5px 2px !important;
+        white-space: nowrap !important;
       }
-      body.print-80mm .roll-total-row {
-        display: flex;
-        justify-content: space-between;
-        align-items: baseline;
-        font-weight: 700;
-        font-size: 11px !important;
-        border-top: 1px solid #000;
-        border-bottom: 1px dashed #000;
-        padding: 4px 0 !important;
-        margin-top: 4px;
+      body.print-80mm .receipt-page.paper-80:not(.hide-on-print) th:nth-child(4),
+      body.print-80mm .receipt-page.paper-80:not(.hide-on-print) td:nth-child(4) {
+        width: 28% !important;
+        text-align: right !important;
+        padding: 1.5px 0 1.5px 4px !important;
+        white-space: nowrap !important;
       }
     }
   </style>
