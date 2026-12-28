@@ -2986,8 +2986,9 @@
     const fakturNo = currentLoadedFakturId || getNextFakturNoLocal();
     const { grandTotal } = hitungRingkasan();
 
-    const paperClass = size === '58mm' ? 'paper-58' : (size === '80mm' ? 'paper-80' : '');
-    const isRoll = size === '80mm' || size === '58mm';
+    const size = String(document.getElementById('paperSize')?.value || '').trim().toLowerCase();
+    const isRoll = size === '80mm' || size === '58mm' || size.includes('80') || size.includes('58');
+    const paperClass = size.includes('58') ? 'paper-58' : (isRoll ? 'paper-80' : '');
     const ITEMS_PER_PAGE = isRoll ? Infinity : 25;
     const chunks = [];
 
@@ -3000,7 +3001,7 @@
         chunks.push(itemsBon.slice(i, i + ITEMS_PER_PAGE));
       }
     }
-
+    
     const totalPages = chunks.length;
     const fmtRoll = (n) => formatNominal(n);
 
