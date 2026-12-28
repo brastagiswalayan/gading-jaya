@@ -742,6 +742,10 @@
 
     /* KHUSUS PRINT 80MM (HARUS DI LUAR @media print A4 AGAR @page TERBACA) */
     @media print {
+      @page {
+        size: auto;
+        margin: 2mm;
+      }
       body.print-80mm {
         margin: 0 !important;
         padding: 0 !important;
