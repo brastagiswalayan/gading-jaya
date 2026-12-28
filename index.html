@@ -804,30 +804,35 @@
         table-layout: fixed !important;
         border-collapse: collapse !important;
       }
+      body.print-80mm .receipt-page.paper-80:not(.hide-on-print) thead th:nth-child(2),
       body.print-80mm .receipt-page.paper-80:not(.hide-on-print) thead th:nth-child(3) {
         display: none !important;
       }
-      body.print-80mm .receipt-page.paper-80:not(.hide-on-print) thead th:nth-child(1),
+      body.print-80mm .receipt-page.paper-80:not(.hide-on-print) thead th:nth-child(1) {
+        width: 72% !important;
+        text-align: left !important;
+        padding: 1.5px 2px 1.5px 0 !important;
+      }
+      body.print-80mm .receipt-page.paper-80:not(.hide-on-print) thead th:nth-child(4) {
+        width: 28% !important;
+        text-align: right !important;
+        padding: 1.5px 0 1.5px 2px !important;
+        white-space: nowrap !important;
+      }
       body.print-80mm .receipt-page.paper-80:not(.hide-on-print) tbody td:nth-child(1) {
-        width: 58% !important;
+        width: 72% !important;
         text-align: left !important;
         padding: 1.5px 2px 1.5px 0 !important;
         word-break: break-word !important;
         overflow-wrap: anywhere !important;
+        vertical-align: top !important;
       }
-      body.print-80mm .receipt-page.paper-80:not(.hide-on-print) thead th:nth-child(2),
       body.print-80mm .receipt-page.paper-80:not(.hide-on-print) tbody td:nth-child(2) {
-        width: 12% !important;
-        text-align: center !important;
-        padding: 1.5px 2px !important;
-        white-space: nowrap !important;
-      }
-      body.print-80mm .receipt-page.paper-80:not(.hide-on-print) thead th:nth-child(4),
-      body.print-80mm .receipt-page.paper-80:not(.hide-on-print) tbody td:nth-child(3) {
-        width: 30% !important;
+        width: 28% !important;
         text-align: right !important;
         padding: 1.5px 0 1.5px 2px !important;
         white-space: nowrap !important;
+        vertical-align: top !important;
       }
       body.print-80mm .receipt-page.paper-80:not(.hide-on-print) .roll-unit-price {
         display: block !important;
@@ -835,11 +840,16 @@
         font-weight: 400 !important;
         color: #000 !important;
         margin-top: 1px !important;
+        padding-left: 10px !important;
       }
       body.print-80mm .receipt-page.paper-80:not(.hide-on-print) .roll-item-row td {
         font-weight: 600 !important;
+      }
+      body.print-80mm .receipt-page.paper-80:not(.hide-on-print) .roll-sub-row td {
+        padding-top: 0 !important;
         padding-bottom: 4px !important;
         border-bottom: 1px dashed #000 !important;
+        font-size: 9.5px !important;
       }
     }
   </style>
@@ -2833,23 +2843,22 @@
   function formatRupiah(num) { return 'Rp ' + formatNominal(num); }
 
   function renderRollReceiptItems(items) {
-  return (items || []).map((item, idx) => {
-    const nama = escapeHtml(item.nama || item.namaBarang || '');
-    const qty = Number(item.qty) || 0;
-    const harga = Number(item.harga || item.hargaSatuan) || 0;
-    const total = Number(item.total) || (qty * harga);
-    return `
-      <tr class="roll-item-row">
-        <td>
-          ${idx + 1}. ${nama}
-          <span class="roll-unit-price">@ ${formatRupiah(harga)}</span>
-        </td>
-        <td style="text-align:center; white-space:nowrap;">${qty}</td>
-        <td style="text-align:right; white-space:nowrap;">${formatRupiah(total)}</td>
-      </tr>
-    `;
-  }).join('');
-}
+    return (items || []).map((item, idx) => {
+      const nama = escapeHtml(item.nama || item.namaBarang || '');
+      const qty = Number(item.qty) || 0;
+      const harga = Number(item.harga || item.hargaSatuan) || 0;
+      const total = Number(item.total) || (qty * harga);
+      return `
+        <tr class="roll-item-row">
+          <td>
+            ${idx + 1}. ${nama}
+            <span class="roll-unit-price">${qty} x ${formatNominal(harga)}</span>
+          </td>
+          <td style="text-align:right; white-space:nowrap; font-weight:600;">${formatNominal(total)}</td>
+        </tr>
+      `;
+    }).join('');
+  }
 
   function formatTanggalIndo(isoRaw) {
     if (!isoRaw) return '-';
@@ -2973,11 +2982,14 @@
     const { grandTotal } = hitungRingkasan();
 
     const paperClass = size === '58mm' ? 'paper-58' : (size === '80mm' ? 'paper-80' : '');
-    const ITEMS_PER_PAGE = 25;
+    const isRoll = size === '80mm' || size === '58mm';
+    const ITEMS_PER_PAGE = isRoll ? Infinity : 25;
     const chunks = [];
 
     if (itemsBon.length === 0) {
       chunks.push([]);
+    } else if (isRoll) {
+      chunks.push(itemsBon);
     } else {
       for (let i = 0; i < itemsBon.length; i += ITEMS_PER_PAGE) {
         chunks.push(itemsBon.slice(i, i + ITEMS_PER_PAGE));
@@ -2987,23 +2999,28 @@
     const totalPages = chunks.length;
     const isThermal80 = size === '80mm';
     const fmt80 = (n) => formatNominal(n);
+
     container.innerHTML = chunks.map((chunk, pIdx) => {
       const isLast = pIdx === totalPages - 1;
       const rowsHtml = chunk.length === 0
-        ? '<tr><td colspan="4" style="text-align:center; padding:10px 0;">- Kosong -</td></tr>'
-        : chunk.map((it, idx) => isThermal80 ? `
-            <tr>
-              <td colspan="4" style="border-bottom:none; padding-bottom:1px;">
-                ${(pIdx * ITEMS_PER_PAGE) + idx + 1}. ${escapeHtml(it.nama)}
+        ? `<tr><td colspan="${isRoll ? 2 : 4}" style="text-align:center; padding:10px 0;">- Kosong -</td></tr>`
+        : chunk.map((it, idx) => isRoll ? `
+            <tr class="roll-item-row">
+              <td style="border-bottom:none; padding-bottom:1px; vertical-align:top;">
+                ${idx + 1}. ${escapeHtml(it.nama)}
+              </td>
+              <td class="r" style="border-bottom:none; padding-bottom:1px; vertical-align:top; white-space:nowrap;">
+                <strong>${fmt80(it.total)}</strong>
               </td>
             </tr>
-            <tr>
-              <td colspan="2" style="padding-top:0; color:#334155;">${it.qty} x ${fmt80(it.harga)}</td>
-              <td colspan="2" class="r" style="padding-top:0;"><strong>${fmt80(it.total)}</strong></td>
+            <tr class="roll-sub-row">
+              <td colspan="2" style="padding-top:0; padding-bottom:4px; border-bottom:1px dashed #000; color:#000;">
+                ${it.qty} x ${fmt80(it.harga)}
+              </td>
             </tr>
           ` : `
             <tr>
-              <td>${(pIdx * ITEMS_PER_PAGE) + idx + 1}. ${escapeHtml(it.nama)}</td>
+              <td>${(pIdx * 25) + idx + 1}. ${escapeHtml(it.nama)}</td>
               <td class="c">${it.qty}</td>
               <td class="r">${formatRupiah(it.harga)}</td>
               <td class="r">${formatRupiah(it.total)}</td>
