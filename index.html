@@ -694,6 +694,20 @@
     .total-box { border-top: 1px dashed #000; border-bottom: 1px dashed #000; padding: 6px 0; margin: 8px 0 6px; display: flex; justify-content: space-between; font-weight: 800; font-size: 1.05em; }
     .page-indicator { font-size: 0.82em; font-weight: 700; text-align: right; margin-top: 4px; color: #334155; }
 
+    .preview-container,
+    #previewModal .modal-card,
+    #receiptPagesContainer,
+    #receiptPagesContainer .receipt-page {
+      height: auto !important;
+      min-height: 0 !important;
+      max-height: none !important;
+      overflow: visible !important;
+      break-inside: auto !important;
+      page-break-inside: auto !important;
+      break-after: auto !important;
+      page-break-after: auto !important;
+    }
+
     #receiptPagesContainer .receipt-page {
       height: auto !important;
       min-height: 0 !important;
@@ -1077,7 +1091,7 @@
 
         <div class="btn-main-actions">
           <button class="btn btn-save-history" onclick="simpanKeHistory(false)">Simpan ke History &amp; Sheet</button>
-          <button class="btn btn-print" onclick="cetakBon()">Cetak Bon</button>
+          <button class="btn btn-print" type="button" onclick="cetakBonSaja()">Cetak Bon</button>
           <button class="btn btn-preview" onclick="openPreviewModal()">Pratinjau Bon</button>
         </div>
         <button class="btn btn-reset" onclick="resetBon()">Bersihkan / Bon Baru</button>
