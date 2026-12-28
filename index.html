@@ -18,7 +18,7 @@
       --danger: #dc2626;
     }
 
-    * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+- { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
     .container { max-width: 1320px; margin: 0 auto; }
 
@@ -614,13 +614,20 @@
     .receipt-header .store-sub { font-size: 0.9em; font-weight: 700; margin: 2px 0; }
     .receipt-header .store-addr { font-size: 0.85em; margin: 2px 0 0; }
     .receipt-header .store-tel { font-size: 0.85em; font-weight: 700; margin: 2px 0 0; }
-    .receipt-meta { font-size: 0.88em; margin-bottom: 8px; line-height: 1.45; }
+    .receipt-meta {
+      font-size: 0.88em;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed #000;
+      line-height: 1.45;
+    }
     .meta-row { display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
 
     .bon-table {
       width: 100%;
       table-layout: fixed;
       border-collapse: collapse;
+      margin-top: 6px;
       margin-bottom: 8px;
     }
     .bon-table th:nth-child(1), .bon-table td:nth-child(1) {
@@ -712,13 +719,14 @@
       @page { size: A4 portrait; margin: 10mm; }
       body { background: #fff; padding: 0; margin: 0; }
       .welcome-screen, .app-shell, #statusModal, #pinModal, #ruteModal, .modal-header, .modal-actions.no-print { display: none !important; }
-      #previewModal {
+
+      body:not(.printing-rute) #previewModal {
         position: static !important;
         display: block !important;
         background: #fff !important;
         padding: 0 !important;
       }
-      #previewModal .modal-card {
+      body:not(.printing-rute) #previewModal .modal-card {
         box-shadow: none !important;
         padding: 0 !important;
         max-width: 100% !important;
@@ -727,8 +735,14 @@
         max-height: none !important;
         overflow: visible !important;
       }
-      .preview-container { background: #fff; padding: 0; display: block; overflow: visible; }
-      .receipt-page {
+      body:not(.printing-rute) .preview-container {
+        background: #fff !important;
+        padding: 0 !important;
+        display: block !important;
+        overflow: visible !important;
+      }
+      body:not(.printing-rute) .receipt-page {
+        display: block !important;
         box-shadow: none !important;
         margin: 0 !important;
         width: 100% !important;
@@ -737,13 +751,20 @@
         page-break-after: always;
         break-after: page;
       }
-      .receipt-page:last-child {
+      body:not(.printing-rute) .receipt-page:last-child {
         page-break-after: auto;
         break-after: auto;
       }
-      .receipt-page.hide-on-print { display: none !important; }
+      body:not(.printing-rute) .receipt-page.hide-on-print { display: none !important; }
 
-      body.printing-rute #previewModal { display: none !important; }
+      body.printing-rute #previewModal,
+      body.printing-rute .welcome-screen,
+      body.printing-rute .app-shell,
+      body.printing-rute #statusModal,
+      body.printing-rute #pinModal,
+      body.printing-rute #ruteModal {
+        display: none !important;
+      }
       body.printing-rute #rutePrintArea {
         display: block !important;
         position: static !important;
@@ -2347,8 +2368,11 @@
       `;
     }).join('');
 
+    const had80 = document.body.classList.contains('print-80mm');
+    document.body.classList.remove('print-80mm');
     const cleanup = () => {
       document.body.classList.remove('printing-rute');
+      if (had80) document.body.classList.add('print-80mm');
       window.removeEventListener('afterprint', cleanup);
     };
     window.addEventListener('afterprint', cleanup);
@@ -2488,6 +2512,7 @@
       printReceiptRollTMU220();
       return;
     }
+    document.body.classList.remove('print-80mm', 'printing-rute');
     window.print();
   }
 
@@ -2976,10 +3001,16 @@
       break-after: auto !important;
       page-break-after: auto !important;
     }
+    .receipt-meta {
+      margin-bottom: 10px !important;
+      padding-bottom: 8px !important;
+      border-bottom: 1px dashed #000 !important;
+    }
     table {
       width: 100% !important;
       table-layout: fixed !important;
       border-collapse: collapse !important;
+      margin-top: 6px !important;
     }
     td, th {
       padding: 2px 0 !important;
@@ -3246,11 +3277,8 @@
       return;
     }
 
-    document.body.classList.add('print-80mm');
+    document.body.classList.remove('print-80mm', 'printing-rute');
     window.print();
-    setTimeout(() => {
-      document.body.classList.remove('print-80mm');
-    }, 500);
   }
 
   function clearFormBonTanpaKonfirmasi() {
