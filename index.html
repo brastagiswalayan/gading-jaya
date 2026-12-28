@@ -1066,7 +1066,7 @@
 
         <div class="btn-main-actions">
           <button class="btn btn-save-history" onclick="simpanKeHistory(false)">Simpan ke History &amp; Sheet</button>
-          <button class="btn btn-print" onclick="cetakBon()">Cetak &amp; Simpan Bon</button>
+          <button class="btn btn-print" onclick="cetakBon()">Cetak Bon</button>
           <button class="btn btn-preview" onclick="openPreviewModal()">Pratinjau Bon</button>
         </div>
         <button class="btn btn-reset" onclick="resetBon()">Bersihkan / Bon Baru</button>
@@ -3188,6 +3188,24 @@
 
     renderReceiptPages();
   }
+
+  function cetakBonSaja() {
+      renderReceiptPages();
+
+      const size = String(document.getElementById('paperSize')?.value || '').trim().toLowerCase();
+      const isRoll = size === '80mm' || size === '58mm' || size.includes('80') || size.includes('58');
+
+      if (isRoll && typeof printReceiptRollTMU220 === 'function') {
+        printReceiptRollTMU220();
+        return;
+      }
+
+      document.body.classList.add('print-80mm');
+      window.print();
+      setTimeout(() => {
+        document.body.classList.remove('print-80mm');
+      }, 500);
+    }
 
   function clearFormBonTanpaKonfirmasi() {
     itemsBon = [];
