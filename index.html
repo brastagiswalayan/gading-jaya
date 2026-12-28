@@ -711,11 +711,9 @@
       overflow: visible !important;
       break-inside: auto !important;
       page-break-inside: auto !important;
-      break-after: auto !important;
-      page-break-after: auto !important;
     }
 
-    @media print {
+   @media print {
       @page { size: A4 portrait; margin: 10mm; }
       body { background: #fff; padding: 0; margin: 0; }
       .welcome-screen, .app-shell, #statusModal, #pinModal, #ruteModal, .modal-header, .modal-actions.no-print { display: none !important; }
@@ -741,19 +739,19 @@
         display: block !important;
         overflow: visible !important;
       }
-      body:not(.printing-rute) .receipt-page {
+      body:not(.printing-rute) .receipt-page:not(.hide-on-print) {
         display: block !important;
         box-shadow: none !important;
         margin: 0 !important;
         width: 100% !important;
         max-width: 100% !important;
         box-sizing: border-box !important;
-        page-break-after: always;
-        break-after: page;
+        page-break-after: always !important;
+        break-after: page !important;
       }
-      body:not(.printing-rute) .receipt-page:last-child {
-        page-break-after: auto;
-        break-after: auto;
+      body:not(.printing-rute) .receipt-page:not(.hide-on-print):last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
       }
       body:not(.printing-rute) .receipt-page.hide-on-print { display: none !important; }
 
@@ -780,7 +778,7 @@
         break-after: auto;
       }
     }
-
+    
     /* KHUSUS PRINT 80MM (HARUS DI LUAR @media print A4 AGAR @page TERBACA) */
     @media print {
       @page {
