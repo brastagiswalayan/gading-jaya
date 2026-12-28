@@ -1440,27 +1440,33 @@
   }
 
   function getPaymentInfoByFaktur(bonId) {
-    const target = normalizeFakturKey(bonId);
-    if (!target) return { status: 'belum', metode: '', label: 'Belum Bayar' };
+  const target = normalizeFakturKey(bonId);
+  if (!target) return { status: 'belum', metode: '', label: 'Belum Bayar', hasPayment: false };
 
-    if (unpaidOverrideMap[target]) {
-      return { status: 'belum', metode: '', label: 'Belum Bayar' };
-    }
-
-    const matches = hutangRows.filter(r => {
-      const sb = normalizeFakturKey(r.sumberBon);
-      return sb === target && (Number(r.pembayaran) || 0) > 0;
-    });
-
-    if (matches.length > 0) {
-      const latest = matches[matches.length - 1];
-      const metode = String(latest.metodePembayaran || 'Cash').trim() || 'Cash';
-      return { status: 'lunas', metode: metode, label: metode };
-    }
-
-    return { status: 'belum', metode: '', label: 'Belum Bayar' };
+  if (unpaidOverrideMap[target]) {
+    return { status: 'belum', metode: '', label: 'Belum Bayar', hasPayment: false };
   }
 
+  const matches = hutangRows.filter(r => {
+    const sb = normalizeFakturKey(r.sumberBon);
+    return sb === target && (Number(r.pembayaran) || 0) > 0;
+  });
+
+  if (matches.length > 0) {
+    const latest = matches[matches.length - 1];
+    const rawMetode = String(latest.metodePembayaran || 'Cash').trim();
+    const metode = rawMetode.toLowerCase() === 'transfer' ? 'Transfer' : 'Cash';
+    return { status: 'lunas', metode, label: metode, hasPayment: true };
+  }
+
+  const rec = historyBon.find(h => normalizeFakturKey(h.id) === target);
+  if (rec && rec.hutangSynced && String(rec.hutangJenis || '').trim().toUpperCase() === 'CASH') {
+    return { status: 'lunas', metode: 'Cash', label: 'Cash', hasPayment: true };
+  }
+
+  return { status: 'belum', metode: '', label: 'Belum Bayar', hasPayment: false };
+}
+  
   /* [REVISI] Sinkron dengan Riwayat Bon: CASH otomatis LUNAS, aksi Bayar hanya untuk AWAL HUTANG / HUTANG BARU */
   function getPaymentSummaryByFaktur(bonId, totalBon) {
     const target = normalizeFakturKey(bonId);
@@ -2055,18 +2061,17 @@
 
         const pInfo = getPaymentInfoByFaktur(rec.id);
         const keyFaktur = normalizeFakturKey(rec.id);
-        const isPaidMethod = pInfo.status === 'lunas' && (pInfo.metode.toLowerCase() === 'cash' || pInfo.metode.toLowerCase() === 'transfer');
         const isUnlocked = unlockedPaymentEditSet.has(keyFaktur);
         const deliveryStatus = getDeliveryStatus(rec.id);
 
         let statusBadgeHtml = `<span class="badge-unpaid">Belum Bayar</span>`;
-        if (pInfo.status === 'lunas') {
-          if (pInfo.metode.toLowerCase() === 'transfer') {
+        if (pInfo.hasPayment) {
+          if (pInfo.metode === 'Transfer') {
             totalTransfer += nominal;
             statusBadgeHtml = `<span class="badge-transfer">Transfer</span>`;
           } else {
             totalCash += nominal;
-            statusBadgeHtml = `<span class="badge-cash">${escapeHtml(pInfo.label)}</span>`;
+            statusBadgeHtml = `<span class="badge-cash">Cash</span>`;
           }
         } else {
           totalBelumBayar += nominal;
@@ -2076,8 +2081,13 @@
           ? `<button class="btn-sheet" onclick="toggleDeliveryStatus('${escapeJsAttr(rec.id)}')">Done</button>`
           : `<button class="btn-unpaid-rute" onclick="toggleDeliveryStatus('${escapeJsAttr(rec.id)}')">Not Done</button>`;
 
-        const aksiHtml = (isPaidMethod && !isUnlocked)
-          ? `<button class="btn-load" onclick="unlockRutePaymentEdit('${escapeJsAttr(rec.id)}')">Edit</button>`
+        const aksiHtml = (pInfo.hasPayment && !isUnlocked)
+          ? `
+              <div style="display:flex; gap:4px; justify-content:flex-end; flex-wrap:wrap;">
+                <button class="btn-pay-rute" onclick="bayarDariRute('${escapeJsAttr(rec.id)}', '${escapeJsAttr(rec.namaPelanggan || '')}', ${nominal})">Bayar</button>
+                <button class="btn-load" onclick="unlockRutePaymentEdit('${escapeJsAttr(rec.id)}')">Edit</button>
+              </div>
+            `
           : `
               <div style="display:flex; gap:4px; justify-content:flex-end; flex-wrap:wrap;">
                 <button class="btn-pay-rute" onclick="bayarDariRute('${escapeJsAttr(rec.id)}', '${escapeJsAttr(rec.namaPelanggan || '')}', ${nominal})">Bayar</button>
