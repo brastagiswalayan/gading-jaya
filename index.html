@@ -745,21 +745,53 @@
       body.print-80mm {
         margin: 0 !important;
         padding: 0 !important;
-        width: 80mm !important;
+        background: #fff !important;
+        width: auto !important;
+      }
+      body.print-80mm .welcome-screen,
+      body.print-80mm .app-shell,
+      body.print-80mm #statusModal,
+      body.print-80mm #pinModal,
+      body.print-80mm #ruteModal,
+      body.print-80mm #rutePrintArea,
+      body.print-80mm .modal-header,
+      body.print-80mm .modal-actions.no-print {
+        display: none !important;
+      }
+      body.print-80mm #previewModal {
+        position: static !important;
+        display: block !important;
+        background: #fff !important;
+        padding: 0 !important;
+      }
+      body.print-80mm #previewModal .modal-card,
+      body.print-80mm .preview-container {
+        box-shadow: none !important;
+        background: #fff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        max-width: none !important;
+        width: auto !important;
+        border-radius: 0 !important;
+        max-height: none !important;
+        overflow: visible !important;
+        display: block !important;
       }
       body.print-80mm .receipt-page {
+        display: none !important;
         page-break-after: auto !important;
         break-after: auto !important;
       }
-      body.print-80mm .receipt-page.paper-80 {
+      body.print-80mm .receipt-page.paper-80:not(.hide-on-print) {
         display: block !important;
-        width: 76mm !important;
-        max-width: 76mm !important;
-        margin: 0 auto !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
         padding: 2mm 1mm !important;
         box-shadow: none !important;
+        box-sizing: border-box !important;
         font-family: 'Courier New', Courier, monospace !important;
-        font-size: 10px !important;
+        font-size: 10.5px !important;
       }
     }
   </style>
