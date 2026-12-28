@@ -741,7 +741,7 @@
     }
 
     /* KHUSUS PRINT 80MM (HARUS DI LUAR @media print A4 AGAR @page TERBACA) */
-   @media print {
+@media print {
       @page {
         size: auto;
         margin: 2mm;
@@ -804,31 +804,42 @@
         table-layout: fixed !important;
         border-collapse: collapse !important;
       }
-      body.print-80mm .receipt-page.paper-80:not(.hide-on-print) th:nth-child(1),
-      body.print-80mm .receipt-page.paper-80:not(.hide-on-print) td:nth-child(1) {
-        width: 34% !important;
+      body.print-80mm .receipt-page.paper-80:not(.hide-on-print) thead th:nth-child(3) {
+        display: none !important;
+      }
+      body.print-80mm .receipt-page.paper-80:not(.hide-on-print) thead th:nth-child(1),
+      body.print-80mm .receipt-page.paper-80:not(.hide-on-print) tbody td:nth-child(1) {
+        width: 58% !important;
         text-align: left !important;
         padding: 1.5px 2px 1.5px 0 !important;
+        word-break: break-word !important;
+        overflow-wrap: anywhere !important;
       }
-      body.print-80mm .receipt-page.paper-80:not(.hide-on-print) th:nth-child(2),
-      body.print-80mm .receipt-page.paper-80:not(.hide-on-print) td:nth-child(2) {
-        width: 10% !important;
+      body.print-80mm .receipt-page.paper-80:not(.hide-on-print) thead th:nth-child(2),
+      body.print-80mm .receipt-page.paper-80:not(.hide-on-print) tbody td:nth-child(2) {
+        width: 12% !important;
         text-align: center !important;
-        padding: 1.5px 2px 1.5px 0 !important;
-      }
-      body.print-80mm .receipt-page.paper-80:not(.hide-on-print) th:nth-child(3),
-      body.print-80mm .receipt-page.paper-80:not(.hide-on-print) td:nth-child(3) {
-        width: 28% !important;
-        text-align: right !important;
-        padding: 1.5px 4px 1.5px 2px !important;
+        padding: 1.5px 2px !important;
         white-space: nowrap !important;
       }
-      body.print-80mm .receipt-page.paper-80:not(.hide-on-print) th:nth-child(4),
-      body.print-80mm .receipt-page.paper-80:not(.hide-on-print) td:nth-child(4) {
-        width: 28% !important;
+      body.print-80mm .receipt-page.paper-80:not(.hide-on-print) thead th:nth-child(4),
+      body.print-80mm .receipt-page.paper-80:not(.hide-on-print) tbody td:nth-child(3) {
+        width: 30% !important;
         text-align: right !important;
-        padding: 1.5px 0 1.5px 4px !important;
+        padding: 1.5px 0 1.5px 2px !important;
         white-space: nowrap !important;
+      }
+      body.print-80mm .receipt-page.paper-80:not(.hide-on-print) .roll-unit-price {
+        display: block !important;
+        font-size: 8.5px !important;
+        font-weight: 400 !important;
+        color: #000 !important;
+        margin-top: 1px !important;
+      }
+      body.print-80mm .receipt-page.paper-80:not(.hide-on-print) .roll-item-row td {
+        font-weight: 600 !important;
+        padding-bottom: 4px !important;
+        border-bottom: 1px dashed #000 !important;
       }
     }
   </style>
@@ -2822,22 +2833,23 @@
   function formatRupiah(num) { return 'Rp ' + formatNominal(num); }
 
   function renderRollReceiptItems(items) {
-    return (items || []).map((item, idx) => {
-      const nama = escapeHtml(item.nama || item.namaBarang || '');
-      const qty = Number(item.qty) || 0;
-      const harga = Number(item.harga || item.hargaSatuan) || 0;
-      const total = Number(item.total) || (qty * harga);
-      return `
-        <tr class="roll-item-row">
-          <td colspan="2">${idx + 1}. ${nama}</td>
-        </tr>
-        <tr class="roll-sub-row">
-          <td>${qty} x ${formatRupiah(harga)}</td>
-          <td style="text-align:right; white-space:nowrap;">${formatRupiah(total)}</td>
-        </tr>
-      `;
-    }).join('');
-  }
+  return (items || []).map((item, idx) => {
+    const nama = escapeHtml(item.nama || item.namaBarang || '');
+    const qty = Number(item.qty) || 0;
+    const harga = Number(item.harga || item.hargaSatuan) || 0;
+    const total = Number(item.total) || (qty * harga);
+    return `
+      <tr class="roll-item-row">
+        <td>
+          ${idx + 1}. ${nama}
+          <span class="roll-unit-price">@ ${formatRupiah(harga)}</span>
+        </td>
+        <td style="text-align:center; white-space:nowrap;">${qty}</td>
+        <td style="text-align:right; white-space:nowrap;">${formatRupiah(total)}</td>
+      </tr>
+    `;
+  }).join('');
+}
 
   function formatTanggalIndo(isoRaw) {
     if (!isoRaw) return '-';
