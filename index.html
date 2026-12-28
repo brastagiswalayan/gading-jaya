@@ -741,7 +741,7 @@
     }
 
     /* KHUSUS PRINT 80MM (HARUS DI LUAR @media print A4 AGAR @page TERBACA) */
-    @media print {
+   @media print {
       @page {
         size: auto;
         margin: 2mm;
@@ -796,12 +796,45 @@
         box-sizing: border-box !important;
         font-family: 'Courier New', Courier, monospace !important;
         font-size: 10.5px !important;
+        line-height: 1.3 !important;
+        color: #000 !important;
+      }
+      body.print-80mm .receipt-page.paper-80:not(.hide-on-print) table {
+        width: 100% !important;
+        table-layout: fixed !important;
+        border-collapse: collapse !important;
+      }
+      body.print-80mm .receipt-page.paper-80:not(.hide-on-print) th,
+      body.print-80mm .receipt-page.paper-80:not(.hide-on-print) td {
+        padding: 1.5px 2px !important;
+        vertical-align: top !important;
+        word-break: break-word !important;
+        overflow-wrap: anywhere !important;
+      }
+      body.print-80mm .roll-item-row td {
+        font-weight: 600;
+      }
+      body.print-80mm .roll-sub-row td {
+        padding-bottom: 4px !important;
+        border-bottom: 1px dashed #000 !important;
+        font-size: 9.5px !important;
+      }
+      body.print-80mm .roll-total-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        font-weight: 700;
+        font-size: 11px !important;
+        border-top: 1px solid #000;
+        border-bottom: 1px dashed #000;
+        padding: 4px 0 !important;
+        margin-top: 4px;
       }
     }
   </style>
 </head>
 <body>
-
+  
 <datalist id="customerDatalist"></datalist>
 <datalist id="fakturDatalist"></datalist>
 
@@ -2787,6 +2820,24 @@
 
   function formatNominal(num) { return (Number(num) || 0).toLocaleString('en-US'); }
   function formatRupiah(num) { return 'Rp ' + formatNominal(num); }
+
+  function renderRollReceiptItems(items) {
+    return (items || []).map((item, idx) => {
+      const nama = escapeHtml(item.nama || item.namaBarang || '');
+      const qty = Number(item.qty) || 0;
+      const harga = Number(item.harga || item.hargaSatuan) || 0;
+      const total = Number(item.total) || (qty * harga);
+      return `
+        <tr class="roll-item-row">
+          <td colspan="2">${idx + 1}. ${nama}</td>
+        </tr>
+        <tr class="roll-sub-row">
+          <td>${qty} x ${formatRupiah(harga)}</td>
+          <td style="text-align:right; white-space:nowrap;">${formatRupiah(total)}</td>
+        </tr>
+      `;
+    }).join('');
+  }
 
   function formatTanggalIndo(isoRaw) {
     if (!isoRaw) return '-';
