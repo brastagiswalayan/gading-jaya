@@ -1212,6 +1212,25 @@
               <input type="text" id="payKeterangan" value="Pembayaran Hutang">
             </div>
           </div>
+          <!-- Container baris multi-input pembayaran -->
+<div id="multiBayarContainer">
+  <div class="bayar-row" style="display:flex; gap:8px; margin-bottom:8px; align-items:center;">
+    <input type="number" class="mb-nominal" placeholder="Nominal (Rp)" min="0" style="flex:2;">
+    <select class="mb-metode" style="flex:1.2;">
+      <option value="Cash">Cash</option>
+      <option value="Transfer">Transfer</option>
+      <option value="QRIS">QRIS</option>
+    </select>
+    <input type="text" class="mb-ket" placeholder="Keterangan (opsional)" style="flex:2;">
+    <button type="button" onclick="hapusBarisBayar(this)" title="Hapus baris" style="padding:6px 10px;">×</button>
+  </div>
+</div>
+
+<!-- Tombol Tambah + dan total otomatis -->
+<div style="display:flex; justify-content:space-between; align-items:center; margin:8px 0 12px;">
+  <button type="button" onclick="tambahBarisBayar()">+ Tambah Pembayaran</button>
+  <strong>Total: <span id="mbTotalDisplay">Rp 0</span></strong>
+</div>
           <div style="margin-top:16px; display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap;">
             <button class="btn-clear-search" onclick="kosongkanFormPembayaran()">Kosongkan Form</button>
             <button class="btn btn-save-history" style="width:auto; padding:11px 26px;" id="btnSavePayment" onclick="simpanPembayaranKeSheet()">Simpan Pembayaran ke Sheet</button>
@@ -1674,6 +1693,60 @@
       canPay: true
     };
   }
+
+  function hitungRingkasanFakturRute(bon, hutangRows) {
+  const bonId = String(bon.id || '').trim().toLowerCase();
+  const nama = String(bon.namaPelanggan || '').trim().toLowerCase();
+  const totalBon = Number(bon.grandTotal) || 0;
+
+  const matched = (hutangRows || []).filter(r => {
+    const sumber = String(r.sumberBon || '').trim().toLowerCase();
+    const rNama = String(r.namaPelanggan || '').trim().toLowerCase();
+    const ket = String(r.keterangan || '').trim().toLowerCase();
+    const isPembayaran = Number(r.pembayaran) > 0 || ket.includes('bayar') || ket.includes('cicil');
+    return isPembayaran && ((bonId && sumber === bonId) || (!bonId && rNama === nama));
+  });
+
+  let cashPaid = 0;
+  let transferPaid = 0;
+
+  matched.forEach(r => {
+    const nominal = Number(r.pembayaran) || 0;
+    const metode = String(r.metodePembayaran || '').toLowerCase();
+    if (metode.includes('transfer')) {
+      transferPaid += nominal;
+    } else {
+      cashPaid += nominal;
+    }
+  });
+
+  // Jika bon ditandai CASH langsung tanpa baris pembayaran terpisah, anggap full cash
+  if (matched.length === 0 && String(bon.hutangJenis || '').toUpperCase() === 'CASH') {
+    cashPaid = totalBon;
+  }
+
+  const totalPaid = cashPaid + transferPaid;
+  const sisaHutang = Math.max(0, totalBon - totalPaid);
+
+  let statusBayar = 'Belum Bayar';
+  if (totalPaid >= totalBon && totalBon > 0) statusBayar = 'Lunas';
+  else if (totalPaid > 0) statusBayar = 'Cicil';
+
+  let metodeLabel = '-';
+  if (cashPaid > 0 && transferPaid > 0) metodeLabel = 'Cash + Transfer';
+  else if (transferPaid > 0) metodeLabel = 'Full Transfer';
+  else if (cashPaid > 0) metodeLabel = 'Full Cash';
+
+  return {
+    totalBon,
+    cashPaid,
+    transferPaid,
+    totalPaid,
+    sisaHutang,
+    statusBayar,
+    metodeLabel
+  };
+}
 
   function tandaiBelumBayar(bonId) {
     const key = normalizeFakturKey(bonId);
@@ -2397,6 +2470,92 @@
     document.getElementById('searchCatatanBon').value = '';
     document.getElementById('filterStatusCatatanBon').value = 'all';
     renderCatatanBonLunas();
+  }
+
+  function renderRiwayatFaktur(noFaktur, namaPelanggan, hutangRows) {
+  const fKey = String(noFaktur || '').trim().toLowerCase();
+  const nKey = String(namaPelanggan || '').trim().toLowerCase();
+  const rows = (hutangRows || []).filter(r => {
+    const sumber = String(r.sumberBon || '').trim().toLowerCase();
+    const rNama = String(r.namaPelanggan || '').trim().toLowerCase();
+    return (fKey && sumber === fKey) || (rNama === nKey && Number(r.pembayaran) > 0);
+  });
+
+  const cash = rows
+    .filter(r => String(r.metodePembayaran || '').toLowerCase().includes('cash'))
+    .reduce((a, b) => a + (Number(b.pembayaran) || 0), 0);
+  const transfer = rows
+    .filter(r => String(r.metodePembayaran || '').toLowerCase().includes('transfer'))
+    .reduce((a, b) => a + (Number(b.pembayaran) || 0), 0);
+
+  const tipe = (cash > 0 && transfer > 0)
+    ? 'Partial Cash + Transfer'
+    : (transfer > 0 ? 'Full Transfer' : (cash > 0 ? 'Full Cash' : 'Belum Ada Pembayaran'));
+
+  return `<div><strong>Tipe:</strong> ${tipe} (Cash: ${cash.toLocaleString('id-ID')}, Transfer: ${transfer.toLocaleString('id-ID')})</div>`;
+}
+
+  let expandedCatatanFakturKey = null;
+
+  function toggleRiwayatFaktur(fakturKey) {
+    const key = normalizeFakturKey(fakturKey);
+    expandedCatatanFakturKey = (expandedCatatanFakturKey === key) ? null : key;
+    renderCatatanBonLunas();
+  }
+
+  function renderRiwayatFaktur(noFaktur, namaPelanggan, rowsSource) {
+    const fKey = normalizeFakturKey(noFaktur);
+    const nKey = String(namaPelanggan || '').trim().toLowerCase();
+    const matched = (rowsSource || []).filter(r => {
+      const sumber = normalizeFakturKey(r.sumberBon);
+      const rNama = String(r.namaPelanggan || '').trim().toLowerCase();
+      const bayar = Number(r.pembayaran) || 0;
+      return bayar > 0 && ((fKey && sumber === fKey) || (!fKey && rNama === nKey));
+    });
+
+    let cash = 0;
+    let transfer = 0;
+    matched.forEach(r => {
+      const nom = Number(r.pembayaran) || 0;
+      const met = String(r.metodePembayaran || '').toLowerCase();
+      if (met.includes('transfer')) transfer += nom;
+      else cash += nom;
+    });
+
+    const tipe = (cash > 0 && transfer > 0)
+      ? 'Partial Cash + Transfer'
+      : (transfer > 0 ? 'Full Transfer' : (cash > 0 ? 'Full Cash' : 'Belum Ada Pembayaran'));
+
+    const rowsHtml = matched.length === 0
+      ? '<tr><td colspan="4" style="text-align:center; color:var(--muted);">Belum ada riwayat pembayaran tercatat di Sheet untuk faktur ini.</td></tr>'
+      : matched.map((r, i) => `
+          <tr>
+            <td>${i + 1}. ${formatTanggalIndo(r.tanggal)}</td>
+            <td>${escapeHtml(r.metodePembayaran || 'Cash')}</td>
+            <td>${escapeHtml(r.keterangan || '-')}</td>
+            <td class="num-right"><strong>${formatRupiah(r.pembayaran || 0)}</strong></td>
+          </tr>
+        `).join('');
+
+    return `
+      <div class="history-detail-box">
+        <div class="history-detail-header">
+          <span>Riwayat Pembayaran — ${escapeHtml(noFaktur || '-')} (${escapeHtml(namaPelanggan || '-')})</span>
+          <span>Tipe: <strong>${escapeHtml(tipe)}</strong> | Cash: ${formatRupiah(cash)} | Transfer: ${formatRupiah(transfer)}</span>
+        </div>
+        <table class="history-sub-table">
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>Metode</th>
+              <th>Keterangan</th>
+              <th class="num-right">Nominal</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>
+    `;
   }
 
   function renderCatatanBonLunas() {
@@ -3443,23 +3602,56 @@
     }
   }
 
-  async function simpanPembayaranKeSheet() {
+ async function simpanPembayaranKeSheet() {
     const tanggal = document.getElementById('payTanggal').value;
     const noFaktur = document.getElementById('payNoFaktur').value.trim();
     const nama = document.getElementById('payNamaPelanggan').value.trim();
-    const nominal = parseAngkaKoma(document.getElementById('payNominal').value);
-    const metodePembayaran = document.getElementById('payMetodePembayaran').value;
     const keterangan = document.getElementById('payKeterangan').value.trim() || 'Pembayaran Hutang';
 
-    if (!nama) { showStatusPopup('Ketik atau pilih nama pelanggan.', true, 'Peringatan'); return; }
-    if (!nominal || nominal <= 0) { showStatusPopup('Masukkan nominal pembayaran yang valid.', true, 'Peringatan'); return; }
+    if (!nama) {
+      showStatusPopup('Ketik atau pilih nama pelanggan.', true, 'Peringatan');
+      return;
+    }
+
+    // Ambil semua baris dari #multiBayarContainer (mendukung koma ribuan maupun angka biasa)
+    let payments = Array.from(document.querySelectorAll('#multiBayarContainer .bayar-row'))
+      .map(row => ({
+        nominal: parseAngkaKoma(row.querySelector('.mb-nominal')?.value),
+        metodePembayaran: row.querySelector('.mb-metode')?.value || 'Cash',
+        keterangan: (row.querySelector('.mb-ket')?.value || '').trim() || keterangan
+      }))
+      .filter(p => p.nominal > 0);
+
+    // Fallback ke input tunggal jika #multiBayarContainer belum dipakai / kosong
+    if (payments.length === 0) {
+      const nominalTunggal = parseAngkaKoma(document.getElementById('payNominal')?.value);
+      const metodeTunggal = document.getElementById('payMetodePembayaran')?.value || 'Cash';
+      if (nominalTunggal > 0) {
+        payments = [{ nominal: nominalTunggal, metodePembayaran: metodeTunggal, keterangan }];
+      }
+    }
+
+    if (payments.length === 0) {
+      showStatusPopup('Masukkan nominal pembayaran yang valid.', true, 'Peringatan');
+      return;
+    }
+
+    const totalBayar = payments.reduce((sum, p) => sum + p.nominal, 0);
+    const ringkasanMetode = [...new Set(payments.map(p => p.metodePembayaran))].join(' + ');
 
     const btn = document.getElementById('btnSavePayment');
     btn.disabled = true;
     btn.textContent = 'Menyimpan...';
 
     try {
-      const res = await postToSheet({ action: 'savePembayaran', tanggal, noFaktur, namaPelanggan: nama, nominal, metodePembayaran, keterangan });
+      const res = await submitMultiPembayaranHutang({
+        tanggal,
+        noFaktur,
+        namaPelanggan: nama,
+        keterangan,
+        payments
+      });
+
       if (res.status === 'ok') {
         if (noFaktur) {
           const fk = noFaktur.toLowerCase();
@@ -3467,10 +3659,34 @@
           unlockedPaymentEditSet.delete(fk);
           saveUnpaidMap();
         }
-        document.getElementById('payNominal').value = '';
+
+        const payNominalEl = document.getElementById('payNominal');
+        if (payNominalEl) payNominalEl.value = '';
         document.getElementById('payNoFaktur').value = '';
+
+        const container = document.getElementById('multiBayarContainer');
+        if (container) {
+          container.innerHTML = `
+            <div class="bayar-row" style="display:flex; gap:8px; margin-bottom:8px; align-items:center;">
+              <input type="text" inputmode="numeric" class="mb-nominal" placeholder="Nominal (Rp)" style="flex:2;" oninput="formatInputKoma(this); updateTotalMultiBayar();">
+              <select class="mb-metode" style="flex:1.2;">
+                <option value="Cash">Cash</option>
+                <option value="Transfer">Transfer</option>
+                <option value="QRIS">QRIS</option>
+              </select>
+              <input type="text" class="mb-ket" placeholder="Keterangan (opsional)" style="flex:2;">
+              <button type="button" onclick="hapusBarisBayar(this)" title="Hapus baris" style="padding:6px 10px;">×</button>
+            </div>
+          `;
+          if (typeof updateTotalMultiBayar === 'function') updateTotalMultiBayar();
+        }
+
         fetchHutangDataFromSheet(false);
-        showStatusPopup(`Pembayaran ${formatRupiah(nominal)} (${metodePembayaran}) untuk ${nama} berhasil tersimpan. Sisa Hutang: ${formatRupiah(res.sisaHutang)}`, false, 'Pembayaran Tersimpan');
+        showStatusPopup(
+          `Pembayaran ${formatRupiah(totalBayar)} (${ringkasanMetode}, ${payments.length} baris) untuk ${nama} berhasil tersimpan. Sisa Hutang: ${formatRupiah(res.sisaHutang)}`,
+          false,
+          'Pembayaran Tersimpan'
+        );
       } else {
         showStatusPopup(res.message || 'Gagal menyimpan pembayaran.', true);
       }
@@ -3481,6 +3697,71 @@
       btn.textContent = 'Simpan Pembayaran ke Sheet';
     }
   }
+  async function submitMultiPembayaranHutang(payloadBase) {
+    const cleanPayments = (payloadBase.payments || [])
+      .map(p => ({
+        nominal: Number(p.nominal) || 0,
+        metodePembayaran: String(p.metodePembayaran || 'Cash').trim(),
+        keterangan: String(p.keterangan || payloadBase.keterangan || 'Pembayaran Hutang').trim(),
+        tanggal: p.tanggal || payloadBase.tanggal,
+        noFaktur: p.noFaktur || payloadBase.noFaktur
+      }))
+      .filter(p => p.nominal > 0);
+
+    const res = await fetch(GAS_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        action: 'savePembayaran',
+        tanggal: payloadBase.tanggal,
+        namaPelanggan: payloadBase.namaPelanggan,
+        noFaktur: payloadBase.noFaktur,
+        keterangan: payloadBase.keterangan || 'Pembayaran Hutang',
+        payments: cleanPayments
+      })
+    });
+    return res.json();
+  }
+
+  function tambahBarisBayar() {
+  const container = document.getElementById('multiBayarContainer');
+  const row = document.createElement('div');
+  row.className = 'bayar-row';
+  row.style.cssText = 'display:flex; gap:8px; margin-bottom:8px; align-items:center;';
+  row.innerHTML = `
+    <input type="number" class="mb-nominal" placeholder="Nominal (Rp)" min="0" style="flex:2;">
+    <select class="mb-metode" style="flex:1.2;">
+      <option value="Cash">Cash</option>
+      <option value="Transfer">Transfer</option>
+      <option value="QRIS">QRIS</option>
+    </select>
+    <input type="text" class="mb-ket" placeholder="Keterangan (opsional)" style="flex:2;">
+    <button type="button" onclick="hapusBarisBayar(this)" title="Hapus baris" style="padding:6px 10px;">×</button>
+  `;
+  container.appendChild(row);
+  updateTotalMultiBayar();
+}
+
+function hapusBarisBayar(btn) {
+  const container = document.getElementById('multiBayarContainer');
+  if (container.querySelectorAll('.bayar-row').length > 1) {
+    btn.closest('.bayar-row').remove();
+    updateTotalMultiBayar();
+  }
+}
+
+function updateTotalMultiBayar() {
+  const inputs = document.querySelectorAll('#multiBayarContainer .mb-nominal');
+  let total = 0;
+  inputs.forEach(el => total += Number(el.value) || 0);
+  const label = document.getElementById('mbTotalDisplay');
+  if (label) label.textContent = 'Rp ' + total.toLocaleString('id-ID');
+}
+
+// Update total otomatis saat user mengetik nominal
+document.getElementById('multiBayarContainer')?.addEventListener('input', (e) => {
+  if (e.target.classList.contains('mb-nominal')) updateTotalMultiBayar();
+});
 
   function toggleAllTimeHistory() {
     historyAllTime = !historyAllTime;
