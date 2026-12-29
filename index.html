@@ -2617,9 +2617,14 @@
       return;
     }
 
+    const sourceHutangRows = Array.isArray(hutangRows) ? hutangRows : [];
+
     tbody.innerHTML = list.map(rec => {
       const totalBon = Number(rec.grandTotal) || 0;
       const p = getPaymentSummaryByFaktur(rec.id, totalBon);
+      const fKey = normalizeFakturKey(rec.id);
+      const isExpanded = (expandedCatatanFakturKey === fKey);
+      const arrow = isExpanded ? '▼' : '▶';
 
       let statusHtml = '<span class="badge-unpaid">BELUM LUNAS</span>';
       let aksiHtml = p.canPay
@@ -2633,17 +2638,31 @@
         statusHtml = `<span class="badge-status">CICIL</span> <small style="display:block; color:var(--danger); font-weight:700; margin-top:2px;">Sisa: ${formatRupiah(p.sisaHutang)}</small>`;
       }
 
+      const detailRowHtml = isExpanded
+        ? `
+          <tr>
+            <td colspan="8" class="history-detail-cell">
+              ${renderRiwayatFaktur(rec.id, rec.namaPelanggan || '', sourceHutangRows)}
+            </td>
+          </tr>
+        `
+        : '';
+
       return `
-        <tr>
-          <td><span class="faktur-pill">${escapeHtml(rec.id || '-')}</span></td>
+        <tr class="${isExpanded ? 'clickable-row history-row-expanded' : 'clickable-row'}" onclick="toggleRiwayatFaktur('${escapeJsAttr(rec.id)}')">
+          <td style="white-space:nowrap;">
+            <button type="button" onclick="event.stopPropagation(); toggleRiwayatFaktur('${escapeJsAttr(rec.id)}')" title="Lihat riwayat pembayaran" style="background:#e0e7ff; color:var(--primary); border:none; border-radius:5px; width:24px; height:24px; font-size:0.76rem; font-weight:800; cursor:pointer; margin-right:6px;">${arrow}</button>
+            <span class="faktur-pill">${escapeHtml(rec.id || '-')}</span>
+          </td>
           <td>${formatTanggalIndo(rec.tanggal)}</td>
           <td><strong>${escapeHtml(rec.namaPelanggan || '-')}</strong></td>
           <td class="num-right"><strong>${formatRupiah(totalBon)}</strong></td>
           <td class="num-right">${formatRupiah(p.totalBayar)}</td>
           <td>${statusHtml}</td>
           <td>${escapeHtml(p.metode)}</td>
-          <td class="num-right">${aksiHtml}</td>
+          <td class="num-right" onclick="event.stopPropagation()">${aksiHtml}</td>
         </tr>
+        ${detailRowHtml}
       `;
     }).join('');
   }
