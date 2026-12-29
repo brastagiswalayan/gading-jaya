@@ -1183,7 +1183,9 @@
       <div class="sub-tab-content" id="subTabPembayaran">
         <div class="panel">
           <h2 class="panel-title">Input Pembayaran Hutang</h2>
-          <div class="grid-6">
+
+          <!-- 1. Data Faktur (1 baris di atas) -->
+          <div class="grid-3" style="margin-bottom:12px;">
             <div class="form-group" style="margin-bottom:0;">
               <label>Tanggal Bayar</label>
               <input type="date" id="payTanggal">
@@ -1196,41 +1198,36 @@
               <label>Nama Pelanggan (Ketik / Pilih)</label>
               <input type="text" id="payNamaPelanggan" list="customerDatalist" placeholder="Ketik nama pelanggan...">
             </div>
-            <div class="form-group" style="margin-bottom:0;">
-              <label>Nominal Pembayaran (Rp)</label>
-              <input type="text" inputmode="numeric" id="payNominal" placeholder="5,000,000" oninput="formatInputKoma(this)">
-            </div>
-            <div class="form-group" style="margin-bottom:0;">
-              <label>Metode Pembayaran</label>
-              <select id="payMetodePembayaran">
+          </div>
+
+          <!-- 2. Label kolom untuk baris Nominal, Metode, Keterangan -->
+          <div style="display:grid; grid-template-columns: 1.2fr 1fr 1.6fr 38px; gap:8px; font-size:12px; font-weight:600; color:var(--muted); margin-bottom:4px;">
+            <div>Nominal Pembayaran (Rp)</div>
+            <div>Metode Pembayaran</div>
+            <div>Keterangan</div>
+            <div></div>
+          </div>
+
+          <!-- 3. Container baris multi-input pembayaran -->
+          <div id="multiBayarContainer">
+            <div class="bayar-row" style="display:grid; grid-template-columns: 1.2fr 1fr 1.6fr 38px; gap:8px; margin-bottom:8px; align-items:center;">
+              <input type="text" inputmode="numeric" id="payNominal" class="mb-nominal" placeholder="5,000,000" oninput="formatInputKoma(this); updateTotalMultiBayar();">
+              <select id="payMetodePembayaran" class="mb-metode">
                 <option value="Cash" selected>Cash</option>
                 <option value="Transfer">Transfer</option>
+                <option value="QRIS">QRIS</option>
               </select>
-            </div>
-            <div class="form-group" style="margin-bottom:0;">
-              <label>Keterangan</label>
-              <input type="text" id="payKeterangan" value="Pembayaran Hutang">
+              <input type="text" id="payKeterangan" class="mb-ket" value="Pembayaran Hutang">
+              <button type="button" onclick="hapusBarisBayar(this)" title="Hapus baris" style="height:38px; padding:0;">×</button>
             </div>
           </div>
-          <!-- Container baris multi-input pembayaran -->
-<div id="multiBayarContainer">
-  <div class="bayar-row" style="display:flex; gap:8px; margin-bottom:8px; align-items:center;">
-    <input type="number" class="mb-nominal" placeholder="Nominal (Rp)" min="0" style="flex:2;">
-    <select class="mb-metode" style="flex:1.2;">
-      <option value="Cash">Cash</option>
-      <option value="Transfer">Transfer</option>
-      <option value="QRIS">QRIS</option>
-    </select>
-    <input type="text" class="mb-ket" placeholder="Keterangan (opsional)" style="flex:2;">
-    <button type="button" onclick="hapusBarisBayar(this)" title="Hapus baris" style="padding:6px 10px;">×</button>
-  </div>
-</div>
 
-<!-- Tombol Tambah + dan total otomatis -->
-<div style="display:flex; justify-content:space-between; align-items:center; margin:8px 0 12px;">
-  <button type="button" onclick="tambahBarisBayar()">+ Tambah Pembayaran</button>
-  <strong>Total: <span id="mbTotalDisplay">Rp 0</span></strong>
-</div>
+          <!-- 4. Tombol Tambah + dan total otomatis -->
+          <div style="display:flex; justify-content:space-between; align-items:center; margin:8px 0 12px;">
+            <button type="button" class="btn-clear-search" onclick="tambahBarisBayar()">+ Tambah Pembayaran</button>
+            <strong>Total: <span id="mbTotalDisplay">Rp 0</span></strong>
+          </div>
+
           <div style="margin-top:16px; display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap;">
             <button class="btn-clear-search" onclick="kosongkanFormPembayaran()">Kosongkan Form</button>
             <button class="btn btn-save-history" style="width:auto; padding:11px 26px;" id="btnSavePayment" onclick="simpanPembayaranKeSheet()">Simpan Pembayaran ke Sheet</button>
@@ -2229,8 +2226,13 @@
     switchHistorySubTab('pembayaran');
     document.getElementById('payNoFaktur').value = noFaktur || '';
     document.getElementById('payNamaPelanggan').value = namaPelanggan || '';
-    if (nominal > 0) document.getElementById('payNominal').value = formatNominal(nominal);
-    document.getElementById('payNominal').focus();
+    if (nominal > 0) {
+      const payNom = document.getElementById('payNominal');
+      if (payNom) {
+        payNom.value = formatNominal(nominal);
+        payNom.focus();
+      }
+    }
   }
 
   function renderRuteList() {
@@ -2251,6 +2253,10 @@
       container.innerHTML = `<div style="text-align:center; color:var(--muted); padding:20px 0;">${(filterTgl || keywordNama) ? 'Tidak ada rute yang cocok dengan pencarian/filter.' : 'Belum ada rute kiriman tersimpan.'}</div>`;
       return;
     }
+
+    const sourceHutangRows = (typeof hutangData !== 'undefined' && Array.isArray(hutangData))
+      ? hutangData
+      : (window.hutangRows || []);
 
     container.innerHTML = filtered.map(rute => {
       const bonIds = Array.isArray(rute.bonIds) ? rute.bonIds : [];
@@ -2278,12 +2284,32 @@
         totalRute += nominal;
 
         const pInfo = getPaymentInfoByFaktur(rec.id);
+        const ringkasan = (typeof hitungRingkasanFakturRute === 'function')
+          ? hitungRingkasanFakturRute(rec, sourceHutangRows)
+          : null;
+
         const keyFaktur = normalizeFakturKey(rec.id);
         const isUnlocked = unlockedPaymentEditSet.has(keyFaktur);
         const deliveryStatus = getDeliveryStatus(rec.id);
 
         let statusBadgeHtml = `<span class="badge-unpaid">Belum Bayar</span>`;
-        if (pInfo.hasPayment) {
+        let sisaBayarUntukTombol = nominal;
+
+        if (ringkasan && ringkasan.totalPaid > 0) {
+          totalCash += ringkasan.cashPaid;
+          totalTransfer += ringkasan.transferPaid;
+          totalBelumBayar += ringkasan.sisaHutang;
+          sisaBayarUntukTombol = ringkasan.sisaHutang;
+
+          if (ringkasan.cashPaid > 0 && ringkasan.transferPaid > 0) {
+            statusBadgeHtml = `<span class="badge-cash">Cash</span> <span class="badge-transfer">Transfer</span>` +
+              (ringkasan.sisaHutang > 0 ? ` <small>(Sisa ${formatRupiah(ringkasan.sisaHutang)})</small>` : '');
+          } else if (ringkasan.transferPaid > 0) {
+            statusBadgeHtml = `<span class="badge-transfer">${ringkasan.statusBayar === 'Cicil' ? 'Cicil Transfer' : 'Transfer'}</span>`;
+          } else {
+            statusBadgeHtml = `<span class="badge-cash">${ringkasan.statusBayar === 'Cicil' ? 'Cicil Cash' : 'Cash'}</span>`;
+          }
+        } else if (pInfo.hasPayment) {
           if (pInfo.metode === 'Transfer') {
             totalTransfer += nominal;
             statusBadgeHtml = `<span class="badge-transfer">Transfer</span>`;
@@ -2291,24 +2317,26 @@
             totalCash += nominal;
             statusBadgeHtml = `<span class="badge-cash">Cash</span>`;
           }
+          sisaBayarUntukTombol = 0;
         } else {
           totalBelumBayar += nominal;
         }
 
+        const hasAnyPayment = (ringkasan && ringkasan.totalPaid > 0) || pInfo.hasPayment;
         const deliveryBtnHtml = deliveryStatus === 'Done'
           ? `<button class="btn-sheet" onclick="toggleDeliveryStatus('${escapeJsAttr(rec.id)}')">Done</button>`
           : `<button class="btn-unpaid-rute" onclick="toggleDeliveryStatus('${escapeJsAttr(rec.id)}')">Not Done</button>`;
 
-        const aksiHtml = (pInfo.hasPayment && !isUnlocked)
+        const aksiHtml = (hasAnyPayment && !isUnlocked)
           ? `
               <div style="display:flex; gap:4px; justify-content:flex-end; flex-wrap:wrap;">
-                <button class="btn-pay-rute" onclick="bayarDariRute('${escapeJsAttr(rec.id)}', '${escapeJsAttr(rec.namaPelanggan || '')}', ${nominal})">Bayar</button>
+                <button class="btn-pay-rute" onclick="bayarDariRute('${escapeJsAttr(rec.id)}', '${escapeJsAttr(rec.namaPelanggan || '')}', ${sisaBayarUntukTombol})">Bayar</button>
                 <button class="btn-load" onclick="unlockRutePaymentEdit('${escapeJsAttr(rec.id)}')">Edit</button>
               </div>
             `
           : `
               <div style="display:flex; gap:4px; justify-content:flex-end; flex-wrap:wrap;">
-                <button class="btn-pay-rute" onclick="bayarDariRute('${escapeJsAttr(rec.id)}', '${escapeJsAttr(rec.namaPelanggan || '')}', ${nominal})">Bayar</button>
+                <button class="btn-pay-rute" onclick="bayarDariRute('${escapeJsAttr(rec.id)}', '${escapeJsAttr(rec.namaPelanggan || '')}', ${sisaBayarUntukTombol})">Bayar</button>
                 <button class="btn-unpaid-rute" onclick="tandaiBelumBayar('${escapeJsAttr(rec.id)}')">Belum Bayar</button>
               </div>
             `;
@@ -3727,16 +3755,16 @@
   const container = document.getElementById('multiBayarContainer');
   const row = document.createElement('div');
   row.className = 'bayar-row';
-  row.style.cssText = 'display:flex; gap:8px; margin-bottom:8px; align-items:center;';
+  row.style.cssText = 'display:grid; grid-template-columns: 1.2fr 1fr 1.6fr 38px; gap:8px; margin-bottom:8px; align-items:center;';
   row.innerHTML = `
-    <input type="number" class="mb-nominal" placeholder="Nominal (Rp)" min="0" style="flex:2;">
-    <select class="mb-metode" style="flex:1.2;">
+    <input type="text" inputmode="numeric" class="mb-nominal" placeholder="0" oninput="formatInputKoma(this); updateTotalMultiBayar();">
+    <select class="mb-metode">
       <option value="Cash">Cash</option>
       <option value="Transfer">Transfer</option>
       <option value="QRIS">QRIS</option>
     </select>
-    <input type="text" class="mb-ket" placeholder="Keterangan (opsional)" style="flex:2;">
-    <button type="button" onclick="hapusBarisBayar(this)" title="Hapus baris" style="padding:6px 10px;">×</button>
+    <input type="text" class="mb-ket" value="Pembayaran Hutang">
+    <button type="button" onclick="hapusBarisBayar(this)" title="Hapus baris" style="height:38px; padding:0;">×</button>
   `;
   container.appendChild(row);
   updateTotalMultiBayar();
@@ -3753,7 +3781,7 @@ function hapusBarisBayar(btn) {
 function updateTotalMultiBayar() {
   const inputs = document.querySelectorAll('#multiBayarContainer .mb-nominal');
   let total = 0;
-  inputs.forEach(el => total += Number(el.value) || 0);
+  inputs.forEach(el => total += parseAngkaKoma(el.value));
   const label = document.getElementById('mbTotalDisplay');
   if (label) label.textContent = 'Rp ' + total.toLocaleString('id-ID');
 }
