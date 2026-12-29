@@ -1629,7 +1629,7 @@
   }
 
   /* [REVISI] Sinkron dengan Riwayat Bon: CASH otomatis LUNAS, aksi Bayar hanya untuk AWAL HUTANG / HUTANG BARU */
-  function getPaymentSummaryByFaktur(bonId, totalBon) {
+ function getPaymentSummaryByFaktur(bonId, totalBon) {
     const target = normalizeFakturKey(bonId);
     const total = Number(totalBon) || 0;
     if (!target) {
@@ -1647,16 +1647,19 @@
     );
 
     const totalBayarSheet = matches.reduce((sum, r) => sum + (Number(r.pembayaran) || 0), 0);
-    const latestMetode = matches.length > 0
-      ? (String(matches[matches.length - 1].metodePembayaran || 'Cash').trim() || 'Cash')
-      : 'Cash';
+    const metodeList = [...new Set(
+      matches
+        .map(r => String(r.metodePembayaran || 'Cash').trim())
+        .filter(Boolean)
+    )];
+    const metodeLabel = metodeList.length > 0 ? metodeList.join(' + ') : 'Cash';
 
     if (isCashHistory && !unpaidOverrideMap[target]) {
       return {
         totalBayar: Math.max(totalBayarSheet, total),
         sisaHutang: 0,
         status: 'lunas',
-        metode: latestMetode,
+        metode: metodeLabel,
         canPay: false
       };
     }
@@ -1677,7 +1680,7 @@
         totalBayar: totalBayarSheet,
         sisaHutang: 0,
         status: 'lunas',
-        metode: latestMetode,
+        metode: metodeLabel,
         canPay: false
       };
     }
@@ -1686,64 +1689,64 @@
       totalBayar: totalBayarSheet,
       sisaHutang,
       status: 'cicil',
-      metode: latestMetode,
+      metode: metodeLabel,
       canPay: true
     };
   }
 
   function hitungRingkasanFakturRute(bon, hutangRows) {
-  const bonId = String(bon.id || '').trim().toLowerCase();
-  const nama = String(bon.namaPelanggan || '').trim().toLowerCase();
-  const totalBon = Number(bon.grandTotal) || 0;
+    const bonId = String(bon.id || '').trim().toLowerCase();
+    const nama = String(bon.namaPelanggan || '').trim().toLowerCase();
+    const totalBon = Number(bon.grandTotal) || 0;
 
-  const matched = (hutangRows || []).filter(r => {
-    const sumber = String(r.sumberBon || '').trim().toLowerCase();
-    const rNama = String(r.namaPelanggan || '').trim().toLowerCase();
-    const ket = String(r.keterangan || '').trim().toLowerCase();
-    const isPembayaran = Number(r.pembayaran) > 0 || ket.includes('bayar') || ket.includes('cicil');
-    return isPembayaran && ((bonId && sumber === bonId) || (!bonId && rNama === nama));
-  });
+    const matched = (hutangRows || []).filter(r => {
+      const sumber = String(r.sumberBon || '').trim().toLowerCase();
+      const rNama = String(r.namaPelanggan || '').trim().toLowerCase();
+      const ket = String(r.keterangan || '').trim().toLowerCase();
+      const isPembayaran = Number(r.pembayaran) > 0 || ket.includes('bayar') || ket.includes('cicil');
+      return isPembayaran && ((bonId && sumber === bonId) || (!bonId && rNama === nama));
+    });
 
-  let cashPaid = 0;
-  let transferPaid = 0;
+    let cashPaid = 0;
+    let transferPaid = 0;
 
-  matched.forEach(r => {
-    const nominal = Number(r.pembayaran) || 0;
-    const metode = String(r.metodePembayaran || '').toLowerCase();
-    if (metode.includes('transfer')) {
-      transferPaid += nominal;
-    } else {
-      cashPaid += nominal;
+    matched.forEach(r => {
+      const nominal = Number(r.pembayaran) || 0;
+      const metode = String(r.metodePembayaran || '').toLowerCase();
+      if (metode.includes('transfer')) {
+        transferPaid += nominal;
+      } else {
+        cashPaid += nominal;
+      }
+    });
+
+    // Jika bon ditandai CASH langsung tanpa baris pembayaran terpisah, anggap full cash
+    if (matched.length === 0 && String(bon.hutangJenis || '').toUpperCase() === 'CASH') {
+      cashPaid = totalBon;
     }
-  });
 
-  // Jika bon ditandai CASH langsung tanpa baris pembayaran terpisah, anggap full cash
-  if (matched.length === 0 && String(bon.hutangJenis || '').toUpperCase() === 'CASH') {
-    cashPaid = totalBon;
+    const totalPaid = cashPaid + transferPaid;
+    const sisaHutang = Math.max(0, totalBon - totalPaid);
+
+    let statusBayar = 'Belum Bayar';
+    if (totalPaid >= totalBon && totalBon > 0) statusBayar = 'Lunas';
+    else if (totalPaid > 0) statusBayar = 'Cicil';
+
+    let metodeLabel = '-';
+    if (cashPaid > 0 && transferPaid > 0) metodeLabel = 'Cash + Transfer';
+    else if (transferPaid > 0) metodeLabel = 'Full Transfer';
+    else if (cashPaid > 0) metodeLabel = 'Full Cash';
+
+    return {
+      totalBon,
+      cashPaid,
+      transferPaid,
+      totalPaid,
+      sisaHutang,
+      statusBayar,
+      metodeLabel
+    };
   }
-
-  const totalPaid = cashPaid + transferPaid;
-  const sisaHutang = Math.max(0, totalBon - totalPaid);
-
-  let statusBayar = 'Belum Bayar';
-  if (totalPaid >= totalBon && totalBon > 0) statusBayar = 'Lunas';
-  else if (totalPaid > 0) statusBayar = 'Cicil';
-
-  let metodeLabel = '-';
-  if (cashPaid > 0 && transferPaid > 0) metodeLabel = 'Cash + Transfer';
-  else if (transferPaid > 0) metodeLabel = 'Full Transfer';
-  else if (cashPaid > 0) metodeLabel = 'Full Cash';
-
-  return {
-    totalBon,
-    cashPaid,
-    transferPaid,
-    totalPaid,
-    sisaHutang,
-    statusBayar,
-    metodeLabel
-  };
-}
 
   function tandaiBelumBayar(bonId) {
     const key = normalizeFakturKey(bonId);
@@ -2259,9 +2262,7 @@
       return;
     }
 
-    const sourceHutangRows = (typeof hutangData !== 'undefined' && Array.isArray(hutangData))
-      ? hutangData
-      : (window.hutangRows || []);
+    const sourceHutangRows = Array.isArray(hutangRows) ? hutangRows : [];
 
     container.innerHTML = filtered.map(rute => {
       const bonIds = Array.isArray(rute.bonIds) ? rute.bonIds : [];
