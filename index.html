@@ -2181,71 +2181,41 @@
       return;
     }
 
-    const btn = document.getElementById('btnSavePayment');
-    btn.disabled = true;
-    btn.textContent = 'Menyimpan...';
+    const btn = document.getElementById('btnSaveRute');
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+    }
+
+    const id = editingRuteId || ('RUTE-' + Date.now());
 
     try {
-      let lastRes = { status: 'ok', sisaHutang: 0 };
-      for (const p of payments) {
-        const res = await postToSheet({
-          action: 'savePembayaran',
-          tanggal,
-          noFaktur,
-          namaPelanggan: nama,
-          nominal: p.nominal,
-          metodePembayaran: p.metodePembayaran,
-          keterangan: p.keterangan || keterangan
-        });
-        if (!res || res.status !== 'ok') {
-          showStatusPopup((res && res.message) || 'Gagal menyimpan salah satu baris pembayaran.', true);
-          return;
-        }
-        lastRes = res;
+      const res = await postToSheet({ action: 'saveRuteKiriman', id, tanggal, namaRute, bonIds });
+      const savedRoute = (res && res.route) ? res.route : { id, tanggal, namaRute, bonIds, updatedAt: '' };
+      const idx = ruteList.findIndex(r => r.id === id);
+      if (idx >= 0) ruteList[idx] = savedRoute;
+      else ruteList.unshift(savedRoute);
+
+      saveRuteToStorage();
+      renderRuteList();
+      closeRuteModal();
+
+      if (res && res.status === 'ok') {
+        showStatusPopup(`Rute "${namaRute}" berhasil disimpan & tersinkron ke semua PC.`, false, 'Rute Tersimpan');
+      } else if (res && res.status === 'skip') {
+        showStatusPopup(`Rute "${namaRute}" tersimpan lokal.`, false, 'Rute Tersimpan');
+      } else {
+        showStatusPopup('Tersimpan lokal, namun gagal ke Sheet: ' + ((res && res.message) || 'Unknown error'), true);
       }
-
-      if (noFaktur) {
-        const fk = noFaktur.toLowerCase();
-        delete unpaidOverrideMap[fk];
-        unlockedPaymentEditSet.delete(fk);
-        saveUnpaidMap();
-      }
-
-      // Reset ke 1 baris kosong (tetap jaga id #payNominal, #payMetodePembayaran, #payKeterangan)
-      const container = document.getElementById('multiBayarContainer');
-      if (container) {
-        container.innerHTML = `
-          <div class="bayar-row" style="display:grid; grid-template-columns: 1.2fr 1fr 1.6fr 38px; gap:8px; margin-bottom:8px; align-items:center;">
-            <input type="text" inputmode="numeric" id="payNominal" class="mb-nominal" placeholder="0" oninput="formatInputKoma(this); updateTotalMultiBayar();">
-            <select id="payMetodePembayaran" class="mb-metode">
-              <option value="Cash" selected>Cash</option>
-              <option value="Transfer">Transfer</option>
-              <option value="QRIS">QRIS</option>
-            </select>
-            <input type="text" id="payKeterangan" class="mb-ket" value="Pembayaran Hutang">
-            <button type="button" onclick="hapusBarisBayar(this)" title="Hapus baris" style="height:38px; padding:0;">×</button>
-          </div>
-        `;
-        if (typeof updateTotalMultiBayar === 'function') updateTotalMultiBayar();
-      }
-      document.getElementById('payNoFaktur').value = '';
-
-      // Refresh data Sheet + sinkronkan Rute Kiriman & Catatan Bon
-      await fetchHutangDataFromSheet(false);
-      if (typeof renderRuteList === 'function') renderRuteList();
-      if (typeof renderCatatanBonLunas === 'function') renderCatatanBonLunas();
-
-      showStatusPopup(
-        `Pembayaran ${formatRupiah(totalBayar)} (${ringkasanMetode}, ${payments.length} baris) untuk ${nama} berhasil tersimpan. Sisa Hutang: ${formatRupiah(lastRes.sisaHutang)}`,
-        false,
-        'Pembayaran Tersimpan'
-      );
     } catch (err) {
-      showStatusPopup('Error koneksi Sheet: ' + err.message, true);
+      showStatusPopup('Error menyimpan rute: ' + err.message, true);
     } finally {
-      btn.disabled = false;
-      btn.textContent = 'Simpan Pembayaran ke Sheet';
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = 'Simpan Rute';
+      }
     }
+  }
 
   function hapusRuteKiriman(ruteId) {
     openPinModal('Masukkan PIN untuk menghapus rute ini', async () => {
