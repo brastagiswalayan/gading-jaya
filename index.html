@@ -956,6 +956,10 @@
       <span>Catatan Bon Lunas/Belum Lunas</span>
       <span class="tab-badge" id="catatanCountBadge">0</span>
     </button>
+    <button class="tab-btn" id="btnTabHargaBarang" onclick="switchTab('harga')">
+      <span>HARGA BARANG</span>
+      <span class="tab-badge" id="hargaCountBadge">0</span>
+    </button>
     <button class="btn-refresh-sheet" onclick="syncAllFromSheet(true)">↻ Sync Antar PC</button>
   </aside>
 
@@ -1380,6 +1384,49 @@
   </main>
 </div>
 
+  <!-- TAB 7: HARGA BARANG PER TIER -->
+    <div class="tab-content" id="tabHargaBarang">
+      <div class="panel">
+        <div class="panel-title">
+          <span>Harga Barang Per Tier</span>
+          <button class="btn-refresh-sheet" onclick="fetchHargaPerTierFromSheet(true)">Refresh Data Sheet</button>
+        </div>
+
+        <div class="filter-row" style="grid-template-columns: 1.5fr 1fr auto;">
+          <div>
+            <label>Cari Nama Barang</label>
+            <input type="text" id="searchHargaBarang" placeholder="Ketik nama barang..." oninput="renderHargaBarangTable()">
+          </div>
+          <div>
+            <label>Tambah Nama Barang Baru</label>
+            <input type="text" id="newHargaBarangNama" placeholder="Contoh: Beras 5 Kg" onkeydown="if(event.key==='Enter') tambahBarangHargaTier()">
+          </div>
+          <button class="btn btn-save-history" style="width:auto; padding:9px 18px; height:39px;" onclick="tambahBarangHargaTier()">+ Tambah</button>
+        </div>
+
+        <div class="hint-edit" style="margin-top:0; margin-bottom:12px;">
+          Ubah angka pada salah satu kolom <strong>Tier 1–4</strong>, lalu klik <strong>✓</strong> untuk menyimpan ke Sheet <code>HARGA_PER_TIER</code> atau <strong>✕</strong> untuk membatalkan.
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th style="min-width:220px;">Nama Barang</th>
+                <th style="min-width:155px;">Harga Tier 1</th>
+                <th style="min-width:155px;">Harga Tier 2</th>
+                <th style="min-width:155px;">Harga Tier 3</th>
+                <th style="min-width:155px;">Harga Tier 4</th>
+              </tr>
+            </thead>
+            <tbody id="hargaBarangBody">
+              <tr><td colspan="5" style="text-align:center; color:var(--muted);">Belum ada data harga barang.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
 <!-- MODAL TAMBAH / EDIT RUTE KIRIMAN -->
 <div class="modal-overlay" id="ruteModal" onclick="if(event.target===this) closeRuteModal()">
   <div class="modal-card wide">
@@ -1467,6 +1514,7 @@
   const RUTE_STORAGE_KEY = 'gading_jaya_rute_kiriman_v1';
   const RUTE_UNPAID_KEY = 'gading_jaya_rute_unpaid_v1';
   const RUTE_DELIVERY_KEY = 'gading_jaya_rute_delivery_status_v1';
+  const HARGA_TIER_CACHE_KEY = 'gading_jaya_harga_tier_v1';
 
   let itemsBon = [];
   let editIndex = -1;
@@ -1477,6 +1525,7 @@
   let customersList = [];
   let hutangRows = [];
   let itemCatalog = []; // [{ nama, harga }]
+  let hargaTierList = []; // [{ nama, tier1, tier2, tier3, tier4 }]
   let ruteList = [];
   let editingRuteId = null;
   let pendingPinCallback = null;
@@ -1504,6 +1553,7 @@
 
     loadCustomersCache();
     loadItemCatalogCache();
+    loadHargaTierCache(); //
     loadHistoryFromStorage();
     loadRuteFromStorage();
     loadUnpaidMap();
@@ -1511,6 +1561,7 @@
     harvestCatalogFromHistory();
 
     renderCustomersUI();
+    renderHargaBarangTable();
     updateHistoryBadge();
     updateFakturDatalist();
     renderHistoryTable();
@@ -1851,7 +1902,8 @@
       fetchBonHistoryFromSheet(),
       fetchHutangDataFromSheet(false),
       fetchItemCatalogFromSheet(),
-      fetchRuteFromSheet()
+      fetchRuteFromSheet(),
+      fetchHargaPerTierFromSheet(false)
     ]);
 
     const bonResult = results[1];
@@ -1881,6 +1933,190 @@
     document.getElementById('mainApp').classList.add('active');
     window.scrollTo({ top: 0, behavior: 'smooth' });
     syncAllFromSheet(false);
+  }
+
+  function loadHargaTierCache() {
+    try {
+      const raw = localStorage.getItem(HARGA_TIER_CACHE_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      hargaTierList = Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      hargaTierList = [];
+    }
+  }
+
+  function saveHargaTierCache() {
+    localStorage.setItem(HARGA_TIER_CACHE_KEY, JSON.stringify(hargaTierList));
+    const badge = document.getElementById('hargaCountBadge');
+    if (badge) badge.textContent = hargaTierList.length;
+  }
+
+  async function fetchHargaPerTierFromSheet(showNotice = false) {
+    if (!GAS_URL || GAS_URL.includes('PASTE_URL')) return;
+    try {
+      const url = GAS_URL + (GAS_URL.includes('?') ? '&' : '?') + 'action=getHargaPerTier&t=' + Date.now();
+      const res = await fetch(url);
+      const data = await res.json();
+      if (data.status === 'ok' && Array.isArray(data.items)) {
+        hargaTierList = data.items;
+        saveHargaTierCache();
+        // Ikut daftarkan nama barang ke saran autocomplete Pembuatan Bon
+        hargaTierList.forEach(it => registerItemCatalog(it.nama, 0));
+        renderHargaBarangTable();
+        if (showNotice) showStatusPopup('Data harga barang berhasil diperbarui dari Sheet.', false, 'Berhasil');
+      }
+    } catch (e) {
+      if (showNotice) showStatusPopup('Gagal memuat harga barang: ' + e.message, true);
+    }
+  }
+
+  function getCustomerTier(nama) {
+    const key = String(nama || '').trim().toLowerCase();
+    if (!key) return 'Tier 4';
+    const found = customersList.find(c => String(c.nama || '').trim().toLowerCase() === key);
+    return found ? String(found.status || 'Tier 4').trim() : 'Tier 4';
+  }
+
+  function getHargaByCustomerTier(namaBarang, namaPelanggan) {
+    const bKey = String(namaBarang || '').trim().toLowerCase();
+    if (!bKey) return 0;
+    const item = hargaTierList.find(it => String(it.nama || '').trim().toLowerCase() === bKey);
+    if (!item) return 0;
+
+    const tierStr = getCustomerTier(namaPelanggan).toLowerCase();
+    if (tierStr.includes('1')) return Number(item.tier1) || 0;
+    if (tierStr.includes('2')) return Number(item.tier2) || 0;
+    if (tierStr.includes('3')) return Number(item.tier3) || 0;
+    return Number(item.tier4) || 0;
+  }
+
+  function renderHargaBarangTable() {
+    const tbody = document.getElementById('hargaBarangBody');
+    const badge = document.getElementById('hargaCountBadge');
+    if (badge) badge.textContent = hargaTierList.length;
+    if (!tbody) return;
+
+    const kw = (document.getElementById('searchHargaBarang')?.value || '').trim().toLowerCase();
+    const list = hargaTierList
+      .filter(it => !kw || String(it.nama || '').toLowerCase().includes(kw))
+      .sort((a, b) => String(a.nama || '').localeCompare(String(b.nama || '')));
+
+    if (list.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--muted);">Belum ada data harga barang yang cocok.</td></tr>';
+      return;
+    }
+
+    const makeTierCell = (nama, field, val) => {
+      const safeNama = escapeJsAttr(nama);
+      const formatted = (Number(val) > 0) ? formatNominal(val) : '';
+      return `
+        <td>
+          <div style="display:flex; gap:4px; align-items:center;">
+            <input type="text" inputmode="numeric" value="${formatted}" data-orig="${formatted}"
+              placeholder="0" style="min-width:85px; padding:6px 8px; font-size:0.86rem;"
+              oninput="formatInputKoma(this); toggleTierActions(this);"
+              onkeydown="if(event.key==='Enter') saveTierCell(this, '${safeNama}', '${field}'); if(event.key==='Escape') cancelTierCell(this);">
+            <button type="button" class="tier-btn-save" title="Simpan"
+              onclick="saveTierCell(this, '${safeNama}', '${field}')"
+              style="display:none; background:#16a34a; color:#fff; border:none; border-radius:5px; width:26px; height:30px; font-weight:800; cursor:pointer;">✓</button>
+            <button type="button" class="tier-btn-cancel" title="Batal"
+              onclick="cancelTierCell(this)"
+              style="display:none; background:#fee2e2; color:#dc2626; border:none; border-radius:5px; width:26px; height:30px; font-weight:800; cursor:pointer;">✕</button>
+          </div>
+        </td>
+      `;
+    };
+
+    tbody.innerHTML = list.map(it => `
+      <tr>
+        <td><strong>${escapeHtml(it.nama)}</strong></td>
+        ${makeTierCell(it.nama, 'tier1', it.tier1)}
+        ${makeTierCell(it.nama, 'tier2', it.tier2)}
+        ${makeTierCell(it.nama, 'tier3', it.tier3)}
+        ${makeTierCell(it.nama, 'tier4', it.tier4)}
+      </tr>
+    `).join('');
+  }
+
+  function toggleTierActions(inputEl) {
+    const wrap = inputEl.closest('div');
+    const changed = inputEl.value !== (inputEl.dataset.orig || '');
+    const saveBtn = wrap.querySelector('.tier-btn-save');
+    const cancelBtn = wrap.querySelector('.tier-btn-cancel');
+    if (saveBtn) saveBtn.style.display = changed ? 'inline-block' : 'none';
+    if (cancelBtn) cancelBtn.style.display = changed ? 'inline-block' : 'none';
+  }
+
+  function cancelTierCell(btnEl) {
+    const wrap = btnEl.closest('div');
+    const inputEl = wrap.querySelector('input');
+    inputEl.value = inputEl.dataset.orig || '';
+    toggleTierActions(inputEl);
+  }
+
+  async function saveTierCell(el, namaBarang, field) {
+    const wrap = el.closest('div');
+    const inputEl = wrap.querySelector('input');
+    const saveBtn = wrap.querySelector('.tier-btn-save');
+    const cancelBtn = wrap.querySelector('.tier-btn-cancel');
+    const val = parseAngkaKoma(inputEl.value);
+
+    if (saveBtn) saveBtn.disabled = true;
+    try {
+      const res = await postToSheet({
+        action: 'saveHargaPerTier',
+        nama: namaBarang,
+        field: field,
+        value: val
+      });
+      if (res.status === 'ok') {
+        const idx = hargaTierList.findIndex(it => String(it.nama).toLowerCase() === String(namaBarang).toLowerCase());
+        if (idx >= 0) hargaTierList[idx] = res.item;
+        else hargaTierList.unshift(res.item);
+        saveHargaTierCache();
+
+        const newFormatted = val > 0 ? formatNominal(val) : '';
+        inputEl.value = newFormatted;
+        inputEl.dataset.orig = newFormatted;
+        if (saveBtn) saveBtn.style.display = 'none';
+        if (cancelBtn) cancelBtn.style.display = 'none';
+      } else {
+        showStatusPopup(res.message || 'Gagal menyimpan harga.', true);
+      }
+    } catch (err) {
+      showStatusPopup('Error koneksi Sheet: ' + err.message, true);
+    } finally {
+      if (saveBtn) saveBtn.disabled = false;
+    }
+  }
+
+  async function tambahBarangHargaTier() {
+    const inputEl = document.getElementById('newHargaBarangNama');
+    const nama = inputEl.value.trim();
+    if (!nama) {
+      showStatusPopup('Masukkan nama barang terlebih dahulu.', true, 'Peringatan');
+      return;
+    }
+    try {
+      const res = await postToSheet({
+        action: 'saveHargaPerTier',
+        nama,
+        tier1: 0, tier2: 0, tier3: 0, tier4: 0
+      });
+      if (res.status === 'ok') {
+        const idx = hargaTierList.findIndex(it => String(it.nama).toLowerCase() === nama.toLowerCase());
+        if (idx >= 0) hargaTierList[idx] = res.item;
+        else hargaTierList.unshift(res.item);
+        saveHargaTierCache();
+        registerItemCatalog(nama, 0);
+        inputEl.value = '';
+        renderHargaBarangTable();
+      } else {
+        showStatusPopup(res.message || 'Gagal menambah barang.', true);
+      }
+    } catch (err) {
+      showStatusPopup('Error koneksi Sheet: ' + err.message, true);
+    }
   }
 
   /* SARAN NAMA BARANG (2-3 KATA SAMA + NAVIGASI KEYBOARD) */
@@ -2010,8 +2246,11 @@
 
   function selectSuggestedItem(nama, harga) {
     document.getElementById('itemNama').value = nama;
-    if (harga > 0) {
-      document.getElementById('itemHarga').value = formatNominal(harga);
+    const namaPelanggan = document.getElementById('inputNamaPelanggan')?.value || '';
+    const hargaTier = getHargaByCustomerTier(nama, namaPelanggan);
+    const hargaPakai = hargaTier > 0 ? hargaTier : harga;
+    if (hargaPakai > 0) {
+      document.getElementById('itemHarga').value = formatNominal(hargaPakai);
     }
     document.getElementById('itemSuggestBox').classList.remove('active');
     suggestIndex = -1;
@@ -3066,6 +3305,7 @@
     document.getElementById('btnTabRute').classList.toggle('active', tabName === 'rute');
     document.getElementById('btnTabDaftarHutang').classList.toggle('active', tabName === 'hutang');
     document.getElementById('btnTabCatatanBon').classList.toggle('active', tabName === 'catatan');
+    document.getElementById('btnTabHargaBarang').classList.toggle('active', tabName === 'harga');
 
     document.getElementById('tabPelanggan').classList.toggle('active', tabName === 'pelanggan');
     document.getElementById('tabBuatBon').classList.toggle('active', tabName === 'buat');
@@ -3073,6 +3313,7 @@
     document.getElementById('tabRute').classList.toggle('active', tabName === 'rute');
     document.getElementById('tabDaftarHutang').classList.toggle('active', tabName === 'hutang');
     document.getElementById('tabCatatanBon').classList.toggle('active', tabName === 'catatan');
+    document.getElementById('tabHargaBarang').classList.toggle('active', tabName === 'harga');
 
     if (tabName === 'history') {
       fetchBonHistoryFromSheet().catch(() => {});
@@ -3088,6 +3329,8 @@
       fetchHutangDataFromSheet(false);
     } else if (tabName === 'buat') {
       fetchItemCatalogFromSheet().catch(() => {});
+      } else if (tabName === 'harga') {
+      fetchHargaPerTierFromSheet(false);
     }
   }
 
