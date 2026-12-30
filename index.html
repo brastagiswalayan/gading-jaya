@@ -2054,7 +2054,32 @@
     const data = await res.json();
     if (data.status === 'ok') {
       if (Array.isArray(data.routes)) {
-        ruteList = data.routes;
+        const toDateTs = (val) => {
+          const s = String(val || '').trim();
+          if (!s) return 0;
+          const iso = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+          if (iso) return new Date(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3])).getTime();
+          const idm = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+          if (idm) return new Date(Number(idm[3]), Number(idm[2]) - 1, Number(idm[1])).getTime();
+          const parsed = Date.parse(s);
+          return Number.isNaN(parsed) ? 0 : parsed;
+        };
+
+        const sortedRoutes = [...data.routes].sort((a, b) => {
+          const diffTgl = toDateTs(b.tanggal) - toDateTs(a.tanggal);
+          if (diffTgl !== 0) return diffTgl;
+
+          const updA = String(a.updatedAt || '');
+          const updB = String(b.updatedAt || '');
+          if (updA !== updB) return updB.localeCompare(updA);
+
+          return String(b.id || '').localeCompare(String(a.id || ''));
+        });
+
+        if (typeof applyDefaultCollapseRute === 'function') {
+          applyDefaultCollapseRute(sortedRoutes);
+        }
+        ruteList = sortedRoutes;
         saveRuteToStorage();
       }
       if (data.deliveryMap && typeof data.deliveryMap === 'object') {
@@ -2244,14 +2269,26 @@
     if (badge) badge.textContent = ruteList.length;
     if (!container) return;
 
-    const filterTgl = document.getElementById('ruteFilterTanggal')?.value || '';
+   const filterTgl = document.getElementById('ruteFilterTanggal')?.value || '';
     const keywordNama = (document.getElementById('ruteSearchNama')?.value || '').trim().toLowerCase();
-    const filtered = ruteList.filter(r => {
-      if (filterTgl && r.tanggal !== filterTgl) return false;
-      if (keywordNama && !String(r.namaRute || '').toLowerCase().includes(keywordNama)) return false;
-      return true;
-    });
+    const filtered = ruteList
+      .filter(r => {
+        if (filterTgl && r.tanggal !== filterTgl) return false;
+        if (keywordNama && !String(r.namaRute || '').toLowerCase().includes(keywordNama)) return false;
+        return true;
+      })
+      .sort((a, b) => {
+        const tglA = String(a.tanggal || '');
+        const tglB = String(b.tanggal || '');
+        if (tglA !== tglB) return tglB.localeCompare(tglA);
 
+        const updA = String(a.updatedAt || '');
+        const updB = String(b.updatedAt || '');
+        if (updA !== updB) return updB.localeCompare(updA);
+
+        return String(b.id || '').localeCompare(String(a.id || ''));
+      });
+    
     if (filtered.length === 0) {
       container.innerHTML = `<div style="text-align:center; color:var(--muted); padding:20px 0;">${(filterTgl || keywordNama) ? 'Tidak ada rute yang cocok dengan pencarian/filter.' : 'Belum ada rute kiriman tersimpan.'}</div>`;
       return;
