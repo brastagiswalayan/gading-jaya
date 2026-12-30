@@ -1381,10 +1381,8 @@
         </div>
       </div>
     </div>
-  </main>
-</div>
 
-  <!-- TAB 7: HARGA BARANG PER TIER -->
+    <!-- TAB 7: HARGA BARANG PER TIER -->
     <div class="tab-content" id="tabHargaBarang">
       <div class="panel">
         <div class="panel-title">
@@ -1426,6 +1424,8 @@
         </div>
       </div>
     </div>
+  </main>
+</div>
 
 <!-- MODAL TAMBAH / EDIT RUTE KIRIMAN -->
 <div class="modal-overlay" id="ruteModal" onclick="if(event.target===this) closeRuteModal()">
@@ -3299,23 +3299,25 @@
   }
 
   function switchTab(tabName) {
-    document.getElementById('btnTabPelanggan').classList.toggle('active', tabName === 'pelanggan');
-    document.getElementById('btnTabBuat').classList.toggle('active', tabName === 'buat');
-    document.getElementById('btnTabHistory').classList.toggle('active', tabName === 'history');
-    document.getElementById('btnTabRute').classList.toggle('active', tabName === 'rute');
-    document.getElementById('btnTabDaftarHutang').classList.toggle('active', tabName === 'hutang');
-    document.getElementById('btnTabCatatanBon').classList.toggle('active', tabName === 'catatan');
-    document.getElementById('btnTabHargaBarang').classList.toggle('active', tabName === 'harga');
+    document.getElementById('btnTabPelanggan')?.classList.toggle('active', tabName === 'pelanggan');
+    document.getElementById('btnTabBuat')?.classList.toggle('active', tabName === 'buat');
+    document.getElementById('btnTabHistory')?.classList.toggle('active', tabName === 'history');
+    document.getElementById('btnTabRute')?.classList.toggle('active', tabName === 'rute');
+    document.getElementById('btnTabDaftarHutang')?.classList.toggle('active', tabName === 'hutang');
+    document.getElementById('btnTabCatatanBon')?.classList.toggle('active', tabName === 'catatan');
+    document.getElementById('btnTabHargaBarang')?.classList.toggle('active', tabName === 'harga');
 
-    document.getElementById('tabPelanggan').classList.toggle('active', tabName === 'pelanggan');
-    document.getElementById('tabBuatBon').classList.toggle('active', tabName === 'buat');
-    document.getElementById('tabHistory').classList.toggle('active', tabName === 'history');
-    document.getElementById('tabRute').classList.toggle('active', tabName === 'rute');
-    document.getElementById('tabDaftarHutang').classList.toggle('active', tabName === 'hutang');
-    document.getElementById('tabCatatanBon').classList.toggle('active', tabName === 'catatan');
-    document.getElementById('tabHargaBarang').classList.toggle('active', tabName === 'harga');
+    document.getElementById('tabPelanggan')?.classList.toggle('active', tabName === 'pelanggan');
+    document.getElementById('tabBuatBon')?.classList.toggle('active', tabName === 'buat');
+    document.getElementById('tabHistory')?.classList.toggle('active', tabName === 'history');
+    document.getElementById('tabRute')?.classList.toggle('active', tabName === 'rute');
+    document.getElementById('tabDaftarHutang')?.classList.toggle('active', tabName === 'hutang');
+    document.getElementById('tabCatatanBon')?.classList.toggle('active', tabName === 'catatan');
+    document.getElementById('tabHargaBarang')?.classList.toggle('active', tabName === 'harga');
 
-    if (tabName === 'history') {
+    if (tabName === 'pelanggan') {
+      fetchCustomersFromSheet().catch(() => {});
+    } else if (tabName === 'history') {
       fetchBonHistoryFromSheet().catch(() => {});
       fetchHutangDataFromSheet(false);
     } else if (tabName === 'rute') {
@@ -3328,12 +3330,14 @@
       fetchBonHistoryFromSheet().catch(() => {});
       fetchHutangDataFromSheet(false);
     } else if (tabName === 'buat') {
+      fetchCustomersFromSheet().catch(() => {});
+      fetchHargaPerTierFromSheet(false);
       fetchItemCatalogFromSheet().catch(() => {});
-      } else if (tabName === 'harga') {
+    } else if (tabName === 'harga') {
       fetchHargaPerTierFromSheet(false);
     }
   }
-
+  
   function switchHistorySubTab(subName) {
     document.getElementById('btnSubRiwayat').classList.toggle('active', subName === 'riwayat');
     document.getElementById('btnSubPembayaran').classList.toggle('active', subName === 'pembayaran');
