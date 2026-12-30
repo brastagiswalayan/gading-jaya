@@ -1952,21 +1952,51 @@
   }
 
   async function fetchHargaPerTierFromSheet(showNotice = false) {
-    if (!GAS_URL || GAS_URL.includes('PASTE_URL')) return;
+    if (!GAS_URL || GAS_URL.includes('PASTE_URL')) {
+      if (showNotice) showStatusPopup('GAS_URL belum diatur.', true, 'Info');
+      return;
+    }
+
+    const sep = GAS_URL.includes('?') ? '&' : '?';
+    const url = `${GAS_URL}${sep}action=getHargaPerTier&t=${Date.now()}`;
+
+    const res = await fetch(url, { cache: 'no-store' });
+    const text = await res.text();
+
+    let data;
     try {
-      const url = GAS_URL + (GAS_URL.includes('?') ? '&' : '?') + 'action=getHargaPerTier&t=' + Date.now();
-      const res = await fetch(url);
-      const data = await res.json();
-      if (data.status === 'ok' && Array.isArray(data.items)) {
-        hargaTierList = data.items;
-        saveHargaTierCache();
-        // Ikut daftarkan nama barang ke saran autocomplete Pembuatan Bon
-        hargaTierList.forEach(it => registerItemCatalog(it.nama, 0));
-        renderHargaBarangTable();
-        if (showNotice) showStatusPopup('Data harga barang berhasil diperbarui dari Sheet.', false, 'Berhasil');
-      }
-    } catch (e) {
-      if (showNotice) showStatusPopup('Gagal memuat harga barang: ' + e.message, true);
+      data = JSON.parse(text);
+    } catch (_) {
+      throw new Error('Respon Apps Script bukan JSON (cek izin akses Web App).');
+    }
+
+    if (!data || data.status !== 'ok') {
+      throw new Error((data && data.message) || 'Gagal mengambil HARGA_PER_TIER.');
+    }
+
+    const rawItems = Array.isArray(data.items)
+      ? data.items
+      : (Array.isArray(data.rows) ? data.rows : (Array.isArray(data.data) ? data.data : []));
+
+    hargaTierList = rawItems
+      .map(it => ({
+        nama: String(it.nama ?? it.NAMA_BARANG ?? '').trim(),
+        tier1: Number(it.tier1 ?? it.TIER_1 ?? 0) || 0,
+        tier2: Number(it.tier2 ?? it.TIER_2 ?? 0) || 0,
+        tier3: Number(it.tier3 ?? it.TIER_3 ?? 0) || 0,
+        tier4: Number(it.tier4 ?? it.TIER_4 ?? 0) || 0,
+        updatedAt: String(it.updatedAt ?? it.UPDATED_AT ?? '')
+      }))
+      .filter(it => it.nama);
+
+    saveHargaTierCache();
+    hargaTierList.forEach(it => {
+      if (typeof registerItemCatalog === 'function') registerItemCatalog(it.nama, 0);
+    });
+    renderHargaBarangTable();
+
+    if (showNotice) {
+      showStatusPopup(`Berhasil sinkron ${hargaTierList.length} barang dari HARGA_PER_TIER.`, false, 'Berhasil');
     }
   }
 
