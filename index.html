@@ -1621,8 +1621,10 @@
     }
 
     const rec = historyBon.find(h => normalizeFakturKey(h.id) === target);
-    if (rec && rec.hutangSynced && String(rec.hutangJenis || '').trim().toUpperCase() === 'CASH') {
-      return { status: 'lunas', metode: 'Cash', label: 'Cash', hasPayment: true };
+    const recJenis = String(rec?.hutangJenis || '').trim().toUpperCase();
+    if (rec && rec.hutangSynced && (recJenis === 'CASH' || recJenis === 'TRANSFER')) {
+      const metode = recJenis === 'TRANSFER' ? 'Transfer' : 'Cash';
+      return { status: 'lunas', metode, label: metode, hasPayment: true };
     }
 
     return { status: 'belum', metode: '', label: 'Belum Bayar', hasPayment: false };
@@ -1638,8 +1640,9 @@
 
     const rec = historyBon.find(h => normalizeFakturKey(h.id) === target);
     const jenis = String(rec?.hutangJenis || '').trim().toUpperCase();
-    const isCashHistory = Boolean(rec?.hutangSynced) && jenis === 'CASH';
+    const isPaidHistory = Boolean(rec?.hutangSynced) && (jenis === 'CASH' || jenis === 'TRANSFER');
     const isHutangHistory = jenis === 'AWAL HUTANG' || jenis === 'HUTANG BARU';
+    const metodeDefault = jenis === 'TRANSFER' ? 'Transfer' : 'Cash';
 
     const matches = hutangRows.filter(r =>
       normalizeFakturKey(r.sumberBon) === target &&
@@ -1649,28 +1652,18 @@
     const totalBayarSheet = matches.reduce((sum, r) => sum + (Number(r.pembayaran) || 0), 0);
     const metodeList = [...new Set(
       matches
-        .map(r => String(r.metodePembayaran || 'Cash').trim())
+        .map(r => String(r.metodePembayaran || '').trim())
         .filter(Boolean)
     )];
-    const metodeLabel = metodeList.length > 0 ? metodeList.join(' + ') : 'Cash';
+    const metodeLabel = metodeList.length > 0 ? metodeList.join(' + ') : metodeDefault;
 
-    if (isCashHistory && !unpaidOverrideMap[target]) {
+    if (isPaidHistory && !unpaidOverrideMap[target]) {
       return {
         totalBayar: Math.max(totalBayarSheet, total),
         sisaHutang: 0,
         status: 'lunas',
         metode: metodeLabel,
         canPay: false
-      };
-    }
-
-    if (unpaidOverrideMap[target] || totalBayarSheet <= 0) {
-      return {
-        totalBayar: 0,
-        sisaHutang: total,
-        status: 'belum',
-        metode: '-',
-        canPay: isHutangHistory
       };
     }
 
@@ -1721,8 +1714,10 @@
     });
 
     // Jika bon ditandai CASH langsung tanpa baris pembayaran terpisah, anggap full cash
-    if (matched.length === 0 && String(bon.hutangJenis || '').toUpperCase() === 'CASH') {
-      cashPaid = totalBon;
+    const bonJenis = String(bon.hutangJenis || '').toUpperCase();
+    if (matched.length === 0 && bon.hutangSynced) {
+      if (bonJenis === 'CASH') cashPaid = totalBon;
+      else if (bonJenis === 'TRANSFER') transferPaid = totalBon;
     }
 
     const totalPaid = cashPaid + transferPaid;
@@ -2431,7 +2426,7 @@
     });
 
     const totalRute = entries.reduce((sum, e) => sum + e.grandTotal, 0);
-    const ITEMS_PER_PAGE = 25;
+    const ITEMS_PER_PAGE = 30;
     const chunks = [];
     if (entries.length === 0) {
       chunks.push([]);
@@ -3363,7 +3358,7 @@
             </tr>
           ` : `
             <tr>
-              <td>${(pIdx * 25) + idx + 1}. ${escapeHtml(it.nama)}</td>
+              <td>${(pIdx * 30) + idx + 1}. ${escapeHtml(it.nama)}</td>
               <td class="c">${it.qty}</td>
               <td class="r">${formatRupiah(it.harga)}</td>
               <td class="r">${formatRupiah(it.total)}</td>
@@ -3938,10 +3933,11 @@ document.getElementById('multiBayarContainer')?.addEventListener('input', (e) =>
           <td onclick="event.stopPropagation()">
             <div style="display:flex; gap:6px; align-items:center;">
               <select class="select-jenis" id="jenis_${rec.id}">
-                <option value="" ${selectedJenis === '' ? 'selected' : ''}>----</option>
-                <option value="CASH" ${selectedJenis === 'CASH' ? 'selected' : ''}>CASH</option>
-                <option value="AWAL HUTANG" ${selectedJenis === 'AWAL HUTANG' ? 'selected' : ''}>AWAL HUTANG</option>
-                <option value="HUTANG BARU" ${selectedJenis === 'HUTANG BARU' ? 'selected' : ''}>HUTANG BARU</option>
+                    <option value="" ${selectedJenis === '' ? 'selected' : ''}>----</option>
+                    <option value="CASH" ${selectedJenis === 'CASH' ? 'selected' : ''}>CASH</option>
+                    <option value="TRANSFER" ${selectedJenis === 'TRANSFER' ? 'selected' : ''}>TRANSFER</option>
+                    <option value="AWAL HUTANG" ${selectedJenis === 'AWAL HUTANG' ? 'selected' : ''}>AWAL HUTANG</option>
+                    <option value="HUTANG BARU" ${selectedJenis === 'HUTANG BARU' ? 'selected' : ''}>HUTANG BARU</option>
               </select>
               <button class="btn-sheet" onclick="catatHistoryKeHutangSheet(event, '${rec.id}')">Simpan ke Sheet</button>
             </div>
